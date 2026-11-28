@@ -287,3 +287,18 @@ per-instance (P1:D1, 32 GPUs) Tier-2 confirmations E0052 / E0060 and the
 P1:D1 mechanism bursts E0044 / E0047 / E0049 / E0051 stand as recorded;
 new confirmations run the full 128-GPU deployment (~5-6 h Tier-2, in the
 background). Surrogate fitting stays per layout (calibration, not a test).
+Amendment (2026-11-28, evidence): the ~5-6 h estimate was wrong. A Tier-2
+run is effectively serial over all instances (engine ~35 % CPU, per-instance
+workers 6-12 % each in the running 128-GPU E0061; the engine executes every
+round graph, ~350k operators per EP32 b256 decode round). E0052 took 4.3 h
+per 240-request P1:D1 run, so a 128-GPU run costs ~1 day per ~1200 requests
+and a capacity-scale run (600 s, ~10k requests) several days. How Tier-2
+confirmations meet D28 is open with the user; until answered, Tier-1 runs
+every 128-GPU test and no new multi-day Tier-2 run is started.
+User decision (2026-11-28, "暂不做Tier-2"): Tier-1 at 128 GPUs for every
+test; Tier-2 confirmations deferred; the 128-GPU E0061 Tier-2 run stopped.
+Surrogate fitting keeps its per-layout Tier-2 calibration runs (E0062 EP64),
+which build the Tier-1 models rather than confirm results. Claims resting on
+unconfirmed surrogates carry that caveat: b128 / b256 decode surrogates are
+load-calibrated on tiny prompts only (E0056, E0062; context dependence from
+graph-bound anchors to 48k).

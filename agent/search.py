@@ -32,7 +32,7 @@ from adapters import tier1, steady, tier1_engine as te, workloads
 from adapters.topologies import DISPATCH, LINEAR, MOE_CHUNKS, Deployment, check, tier2_config
 from agent.controller import models_for
 
-BUDGETS = (128, 512, 2048)
+BUDGETS = (128, 512, 2048, 4096, 8192)   # 4096/8192 only where a fit validates them (E0071)
 INSTANCE_GPUS = 16
 LAYOUTS = ((16, 1), (8, 2), (4, 4))          # (MoE ranks per stage, PP) with 16 GPUs
 # Decode may use wider instances: EP32 / EP64 halve / quarter each GPU's expert
@@ -64,6 +64,9 @@ class Problem:
     # Semantics-changing mechanisms (M-FP8LINEAR) are searched only if allowed:
     # the official checkpoint precision is the baseline (U1).
     allow_precision: bool = False
+    # Decode instance layouts the search may move to: DECODE_LAYOUTS (wide EP,
+    # Phase 5) or LAYOUTS (16-GPU instances only, the fixed-space control).
+    decode_layouts: tuple = DECODE_LAYOUTS
 
     @property
     def slo(self):
@@ -202,6 +205,15 @@ def refill(pb: Problem, d: Deployment) -> Deployment | None:
     return replace(d, decode_instances=rest // width)
 
 
+def rescale_batch(old: Deployment, new: Deployment) -> Deployment:
+    """A wider (narrower) decode instance keeps the per-GPU decode concurrency:
+    its max batch scales with the width (nearest DECODE_BATCHES value). Without
+    this, EP32 was only ever tried at the EP16 batch (E0063)."""
+    want = old.decode_max_batch * new.width("decode") // old.width("decode")
+    batch = min(DECODE_BATCHES, key=lambda b: abs(b - want))
+    return replace(new, decode_max_batch=batch, decode_budget=batch)
+
+
 def moves(pb: Problem, dep: Deployment, side: str, resource: dict | None = None) -> list[tuple[int, Deployment, str]]:
     """Moves targeted at `side` first (priority 0), then one probe per dimension
     (1). `resource` = attribution(side): if the side is network-bound, layouts
@@ -218,8 +230,9 @@ def moves(pb: Problem, dep: Deployment, side: str, resource: dict | None = None)
     batch = lambda j: replace(dep, decode_max_batch=DECODE_BATCHES[j], decode_budget=DECODE_BATCHES[j])
     other_layout = {"prefill": [(set_layout(dep, "prefill", l), f"PP{l[1]} x EP{l[0]}") for l in LAYOUTS
                                 if l != side_layout(dep, "prefill")],
-                    "decode": [(d, f"PP{l[1]} x EP{l[0]}") for l in DECODE_LAYOUTS if l != side_layout(dep, "decode")
-                               for d in [refill(pb, set_layout(dep, "decode", l))] if d is not None]}
+                    "decode": [(d, f"PP{l[1]} x EP{l[0]}") for l in pb.decode_layouts if l != side_layout(dep, "decode")
+                               for d in [refill(pb, rescale_batch(dep, set_layout(dep, "decode", l)))]
+                               if d is not None]}
     chunks = [(replace(dep, prefill_moe_chunks=c), c) for c in MOE_CHUNKS if c != dep.prefill_moe_chunks]
     dispatch = [(replace(dep, prefill_dispatch=v), v) for v in DISPATCH if v != dep.prefill_dispatch]
     linear = {s: [(replace(dep, **{f"{s}_linear": v}), v) for v in LINEAR if v != getattr(dep, f"{s}_linear")]
@@ -280,3 +293,20 @@ def ordered(pb: Problem, dep: Deployment, side: str, resource: dict | None = Non
             seen.add(d.key)
             out.append((d, why))
     return out
+
+
+def frontier(rows: list[dict], x: str = "tokens_per_s_gpu", y: str = "tokens_per_s_user") -> list[dict]:
+    """Non-dominated rows (maximise x and y), x descending / y ascending."""
+    out, best_y = [], float("-inf")
+    for r in sorted((r for r in rows if r.get("capacity_rps", 0) > 0), key=lambda r: (-r[x], -r[y])):
+        if r[y] > best_y:
+            out.append(r)
+            best_y = r[y]
+    return out
+
+
+def hv_contributions(front: list[dict], x: str = "tokens_per_s_gpu", y: str = "tokens_per_s_user") -> list[float]:
+    """Exclusive 2-D hypervolume of each point of `frontier()` (reference 0, 0):
+    point i alone dominates (x[i+1], x[i]] x (y[i-1], y[i]]."""
+    return [(r[x] - (front[i + 1][x] if i + 1 < len(front) else 0.0))
+            * (r[y] - (front[i - 1][y] if i > 0 else 0.0)) for i, r in enumerate(front)]

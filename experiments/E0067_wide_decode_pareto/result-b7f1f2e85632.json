@@ -1,0 +1,355 @@
+{
+ "experiment": "E0067",
+ "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "a2f0da6bc324a44ecf9f976583a597ab4601b4ef",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "b25cfe4f659b902d8475c1074d5ac66f445e6bde",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "95001c2b073bcfede696a49a2f6bc66ddbe42403891d7b7831c61e4b55cc39c1"
+  }
+ },
+ "results": {
+  "h200": {
+   "fixed": {
+    "evaluations": 56,
+    "wide_decode_evaluations": 0,
+    "best": "h200-p4x4-d4x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1",
+    "best_capacity_rps": 15.657152993403201,
+    "best_found_at_eval": 21,
+    "hypervolume": 7295.234595854268,
+    "frontier": [
+     {
+      "tok_s_gpu": 116.96828445986286,
+      "tok_s_user": 25.456846827910198,
+      "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1"
+     },
+     {
+      "tok_s_gpu": 113.15568422005917,
+      "tok_s_user": 25.952101990315334,
+      "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 106.68898222749702,
+      "tok_s_user": 37.645928641328574,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 104.61673716120028,
+      "tok_s_user": 38.861297233064676,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 93.1001803398428,
+      "tok_s_user": 45.10530224059988,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1"
+     },
+     {
+      "tok_s_gpu": 75.3757105477745,
+      "tok_s_user": 51.99936964558307,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64"
+     },
+     {
+      "tok_s_gpu": 68.60496447804196,
+      "tok_s_user": 54.391038432935844,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-32-m32-32-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 68.59496246542135,
+      "tok_s_user": 60.87966041928036,
+      "key": "h200-p2x4-d6x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 49.709754629196674,
+      "tok_s_user": 68.69546116773141,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b512-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 38.266228767278534,
+      "tok_s_user": 81.28071102435091,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 13.082429541123732,
+      "tok_s_user": 89.05227840397212,
+      "key": "h200-p5x4-d3x4-ep16-b2048-128-m32-128"
+     },
+     {
+      "tok_s_gpu": 11.35697782405546,
+      "tok_s_user": 102.37555613281532,
+      "key": "h200-p5x4-d3x4-ep16-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 9.66057064699394,
+      "tok_s_user": 106.23439659761739,
+      "key": "h200-p4x4-d4x4-ep16-b2048-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 8.58169015968486,
+      "tok_s_user": 108.13331175291798,
+      "key": "h200-p4x4-d4x4-ep16-b512-32-m32-32"
+     }
+    ]
+   },
+   "extended": {
+    "evaluations": 56,
+    "wide_decode_evaluations": 17,
+    "best": "h200-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1-rdp",
+    "best_capacity_rps": 17.074246410829176,
+    "best_found_at_eval": 28,
+    "hypervolume": 7732.776063780562,
+    "frontier": [
+     {
+      "tok_s_gpu": 129.49080006491363,
+      "tok_s_user": 27.475513195171807,
+      "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 124.98239690164185,
+      "tok_s_user": 32.359269284672315,
+      "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1"
+     },
+     {
+      "tok_s_gpu": 106.68898222749702,
+      "tok_s_user": 37.645928641328574,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 104.61673716120028,
+      "tok_s_user": 38.861297233064676,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 93.1001803398428,
+      "tok_s_user": 45.10530224059988,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1"
+     },
+     {
+      "tok_s_gpu": 75.3757105477745,
+      "tok_s_user": 51.99936964558307,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64"
+     },
+     {
+      "tok_s_gpu": 68.60496447804196,
+      "tok_s_user": 54.391038432935844,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-32-m32-32-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 68.59496246542135,
+      "tok_s_user": 60.87966041928036,
+      "key": "h200-p2x4-d6x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 49.709754629196674,
+      "tok_s_user": 68.69546116773141,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b512-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 38.266228767278534,
+      "tok_s_user": 81.28071102435091,
+      "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 11.35697782405546,
+      "tok_s_user": 102.37555613281532,
+      "key": "h200-p5x4-d3x4-ep16-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 9.66057064699394,
+      "tok_s_user": 106.23439659761739,
+      "key": "h200-p4x4-d4x4-ep16-b2048-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 8.58169015968486,
+      "tok_s_user": 108.13331175291798,
+      "key": "h200-p4x4-d4x4-ep16-b512-32-m32-32"
+     }
+    ]
+   },
+   "hypervolume_ratio": 1.0599763396471087,
+   "capacity_gain": 0.09050773266525747,
+   "fixed_frontier_points_dominated": "2/14",
+   "ledgers": [
+    "experiments/_optimize/20261128-164726-h200-128gpu-isl8192-osl1024-d16.jsonl",
+    "experiments/_optimize/20261128-162112-h200-128gpu-isl8192-osl1024.jsonl"
+   ]
+  },
+  "b300": {
+   "fixed": {
+    "evaluations": 56,
+    "wide_decode_evaluations": 0,
+    "best": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1-rdp",
+    "best_capacity_rps": 25.215693521726184,
+    "best_found_at_eval": 31,
+    "hypervolume": 18312.345161960056,
+    "frontier": [
+     {
+      "tok_s_gpu": 197.55381470973785,
+      "tok_s_user": 57.273446409203956,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 178.88357084751385,
+      "tok_s_user": 60.02691453047938,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1"
+     },
+     {
+      "tok_s_gpu": 145.55110279176748,
+      "tok_s_user": 72.15138083965589,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64"
+     },
+     {
+      "tok_s_gpu": 130.4015962963352,
+      "tok_s_user": 80.72167026648584,
+      "key": "b300-p2x4-d6x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 118.87155044340003,
+      "tok_s_user": 86.91890910938267,
+      "key": "b300-p2x4-d6x4-ep4-16-pp4-1-b2048-64-m32-64-mc8-1"
+     },
+     {
+      "tok_s_gpu": 84.41217015981421,
+      "tok_s_user": 100.53238698195815,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b512-64-m32-64-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 80.79551916971025,
+      "tok_s_user": 102.85879178170585,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b512-64-m32-64-mc8-1"
+     },
+     {
+      "tok_s_gpu": 72.44892637253515,
+      "tok_s_user": 112.90580362839584,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 31.713590931523285,
+      "tok_s_user": 117.95748488226499,
+      "key": "b300-p5x4-d3x4-ep16-b2048-128-m32-128"
+     },
+     {
+      "tok_s_gpu": 28.51143606742269,
+      "tok_s_user": 133.66228395152336,
+      "key": "b300-p5x4-d3x4-ep16-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 25.81976150739051,
+      "tok_s_user": 137.39350056053743,
+      "key": "b300-p4x4-d4x4-ep16-b2048-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 22.568260379725967,
+      "tok_s_user": 142.57373645763374,
+      "key": "b300-p4x4-d4x4-ep16-b512-32-m32-32"
+     }
+    ]
+   },
+   "extended": {
+    "evaluations": 56,
+    "wide_decode_evaluations": 18,
+    "best": "b300-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1-rdp",
+    "best_capacity_rps": 28.715345200049715,
+    "best_found_at_eval": 31,
+    "hypervolume": 19391.415552775536,
+    "frontier": [
+     {
+      "tok_s_gpu": 224.5165031343383,
+      "tok_s_user": 50.10059337115076,
+      "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 197.55381470973785,
+      "tok_s_user": 57.273446409203956,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 178.88357084751385,
+      "tok_s_user": 60.02691453047938,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1"
+     },
+     {
+      "tok_s_gpu": 145.55110279176748,
+      "tok_s_user": 72.15138083965589,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64"
+     },
+     {
+      "tok_s_gpu": 130.50195993504184,
+      "tok_s_user": 77.53877483949837,
+      "key": "b300-p2x4-d3x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 118.90003814927925,
+      "tok_s_user": 80.35008887335417,
+      "key": "b300-p2x4-d3x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1"
+     },
+     {
+      "tok_s_gpu": 118.853709332017,
+      "tok_s_user": 81.32884686751352,
+      "key": "b300-p2x4-d6x4-ep4-16-pp4-1-b2048-128-m32-128-mc8-1"
+     },
+     {
+      "tok_s_gpu": 95.58044168535443,
+      "tok_s_user": 85.88803470558813,
+      "key": "b300-p2x4-d3x4-ep4-32-pp4-1-b2048-256-m32-256"
+     },
+     {
+      "tok_s_gpu": 84.40786963593197,
+      "tok_s_user": 94.23571701314317,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b512-128-m32-128-mc8-1-rdp"
+     },
+     {
+      "tok_s_gpu": 80.79535725029933,
+      "tok_s_user": 96.2712526250212,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b512-128-m32-128-mc8-1"
+     },
+     {
+      "tok_s_gpu": 72.44892637253515,
+      "tok_s_user": 112.90580362839584,
+      "key": "b300-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 28.51143606742269,
+      "tok_s_user": 133.66228395152336,
+      "key": "b300-p5x4-d3x4-ep16-b512-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 25.81976150739051,
+      "tok_s_user": 137.39350056053743,
+      "key": "b300-p4x4-d4x4-ep16-b2048-32-m32-32"
+     },
+     {
+      "tok_s_gpu": 22.568260379725967,
+      "tok_s_user": 142.57373645763374,
+      "key": "b300-p4x4-d4x4-ep16-b512-32-m32-32"
+     }
+    ]
+   },
+   "hypervolume_ratio": 1.0589258438103828,
+   "capacity_gain": 0.13878863475669156,
+   "fixed_frontier_points_dominated": "0/12",
+   "ledgers": [
+    "experiments/_optimize/20261128-164728-b300-128gpu-isl8192-osl1024-d16.jsonl",
+    "experiments/_optimize/20261128-162114-b300-128gpu-isl8192-osl1024.jsonl"
+   ]
+  }
+ }
+}

@@ -61,6 +61,12 @@ class Deployment:
     # M-KVRETAIN (Tier-1): prefill instances keep session prefixes (stream
     # prefix cache with KDA state snapshots) and route a stream's calls together
     kv_retention: bool = False
+    # Heterogeneous P/D (Phase 5): decode GPU model ("" = same as `hardware`,
+    # which is the prefill side's)
+    decode_hardware: str = ""
+
+    def side_hardware(self, side: str) -> str:
+        return self.decode_hardware or self.hardware if side == "decode" else self.hardware
 
     @classmethod
     def of(cls, d: dict) -> "Deployment":
@@ -93,6 +99,7 @@ class Deployment:
         mc += "".join(f"-rd{s[0]}" for s in ("prefill", "decode") if getattr(self, f"{s}_dispatch") == "ranks")
         mc += "".join(f"-fp8{s[0]}" for s in ("prefill", "decode") if getattr(self, f"{s}_linear") == "fp8")
         mc += "-kvr" if self.kv_retention else ""
+        mc += f"-d{self.decode_hardware}" if self.decode_hardware and self.decode_hardware != self.hardware else ""
         return (f"{self.hardware}-p{self.prefill_instances}x{self.prefill_tp}-"
                 f"d{self.decode_instances}x{self.decode_tp}-ep{ep}{etp}{pp}-"
                 f"b{self.prefill_budget}-{self.decode_budget}-m{self.prefill_max_batch}-{self.decode_max_batch}{mc}")
@@ -111,8 +118,9 @@ def check(dep: Deployment, context: int | None = None) -> list[str]:
     constraints, plus resident memory from validation.capacity.
     """
     err = []
-    if dep.hardware not in ("h200", "b300"):
-        err.append(f"hardware {dep.hardware}: Kimi-K3 runs on h200 or b300")
+    for side in ("prefill", "decode"):
+        if dep.side_hardware(side) not in ("h200", "b300"):
+            err.append(f"{side} hardware {dep.side_hardware(side)}: Kimi-K3 runs on h200 or b300")
     for side in ("prefill", "decode"):
         n, tp, ep, etp, pp = (getattr(dep, f"{side}_{f}") for f in ("instances", "tp", "ep", "etp", "pp"))
         budget, batch = getattr(dep, f"{side}_budget"), getattr(dep, f"{side}_max_batch")
@@ -148,12 +156,13 @@ def check(dep: Deployment, context: int | None = None) -> list[str]:
     for side in ("prefill", "decode"):
         tp, batch, ep = getattr(dep, f"{side}_tp"), getattr(dep, f"{side}_max_batch"), dep.stage_gpus(side)
         # Per-GPU expert bytes depend only on the stage GPU count: 896/EP experts x 1/ETP each.
-        r = evaluate(Layout(dep.hardware, ep, tp, getattr(dep, f"{side}_pp")), contexts=(context or 1,))
+        hw = dep.side_hardware(side)
+        r = evaluate(Layout(hw, ep, tp, getattr(dep, f"{side}_pp")), contexts=(context or 1,))
         if r.status == "infeasible_weights_oom":
             err.append(f"{side} {ep} GPUs/stage TP{tp} PP{getattr(dep, side + '_pp')}: weights {r.weight_bytes_per_gpu / 1e9:.0f} GB/GPU exceed "
-                       f"usable {r.usable_bytes_per_gpu / 1e9:.0f} GB {dep.hardware.upper()} HBM")
+                       f"usable {r.usable_bytes_per_gpu / 1e9:.0f} GB {hw.upper()} HBM")
         elif r.status != "feasible":
-            err.append(f"{side} {ep} GPUs/stage TP{tp} on {dep.hardware}: {r.status}")
+            err.append(f"{side} {ep} GPUs/stage TP{tp} on {hw}: {r.status}")
         elif context and r.max_requests[context] < batch:
             err.append(f"{side} KV: {r.max_requests[context]} requests of {context} tokens fit per instance, "
                        f"max batch is {batch}")
@@ -178,24 +187,39 @@ def options(dep: Deployment, side: str) -> dict:
     return {k: getattr(dep, f"{side}_{k}") for k, v in DEFAULT_OPTIONS.items() if getattr(dep, f"{side}_{k}") != v}
 
 
+# Spine between a prefill pod and a decode pod of different GPU models: an
+# ASSUMPTION (no sourced value), sized non-blocking for 64 H200 NICs
+# (64 x 50 GB/s); E0064 also runs an 8:1 oversubscribed variant.
+SPINE = {"bandwidth_gbs": 3200.0, "latency_us": 5.0}
+
+
+def hetero_topology(dep: Deployment, spine: dict | None = None) -> dict:
+    """Hardware graph for heterogeneous P/D: one cluster per side, bridged."""
+    side = lambda s: {"id": s, "gpu_model": dep.side_hardware(s),
+                      "n_nodes": -(-getattr(dep, f"{s}_instances") * dep.width(s) // 8)}
+    return {"clusters": [side("prefill"), side("decode")],
+            "links": [{"src": "prefill/ib-switch", "dst": "decode/ib-switch", **(spine or SPINE)}]}
+
+
 def lowering(opts: dict):
     """The runner's `lowering` value for a side's options."""
     return {"kind": LOWERING, **opts} if opts else LOWERING
 
 
-def tier2_config(dep: Deployment, efficiency: dict | None = None) -> dict:
+def tier2_config(dep: Deployment, efficiency: dict | None = None, spine: dict | None = None) -> dict:
     """Launcher config (cached per launcher arguments), lowering set per side.
     `efficiency`: CM-4/4b cost-model assumption {compute, memory, network:
     (0, 1], kernel_overhead_us} (validation/cost_profiles.json; default peak)."""
     plain = replace(dep, kv_retention=False,
                     **{f"{s}_{k}": v for s in ("prefill", "decode") for k, v in DEFAULT_OPTIONS.items()})
     eff = {k: v for k, v in sorted((efficiency or {}).items()) if v != (0.0 if k == "kernel_overhead_us" else 1.0)}
-    path = CACHE / (f"{plain.key}" + "".join(f"-{k[:3]}{v:g}" for k, v in eff.items()) + ".toml")
+    spine_tag = "" if not spine or spine == SPINE else f"-spine{spine['bandwidth_gbs']:g}"
+    path = CACHE / (f"{plain.key}" + "".join(f"-{k[:3]}{v:g}" for k, v in eff.items()) + spine_tag + ".toml")
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        hw = dep.hardware
+        hw, dhw = dep.hardware, dep.side_hardware("decode")
         args = ["bash", "run_kimi_k3_shared.sh",
-                "--gpu-model", hw, "--prefill-gpu-model", hw, "--decode-gpu-model", hw,
+                "--gpu-model", hw, "--prefill-gpu-model", hw, "--decode-gpu-model", dhw,
                 "--tp", str(dep.prefill_tp), "--prefill-tp", str(dep.prefill_tp),
                 "--decode-tp", str(dep.decode_tp),
                 "--prefill-ep", str(dep.stage_gpus("prefill")), "--decode-ep", str(dep.stage_gpus("decode")),
@@ -211,6 +235,10 @@ def tier2_config(dep: Deployment, efficiency: dict | None = None) -> dict:
                 "--decode-max-batch", str(dep.decode_max_batch)]
         with tempfile.TemporaryDirectory(prefix="topo-") as tmp:
             out = Path(tmp) / "run"
+            if dhw != hw:                           # two pods joined by an explicit spine link
+                spec = Path(tmp) / "hardware.json"
+                spec.write_text(json.dumps(hetero_topology(dep, spine)))
+                args += ["--hardware-topology", str(spec)]
             subprocess.run(args + ["--output-dir", str(out)], cwd=SIMTHESIZER, check=True,
                            capture_output=True)
             part = path.with_name(f"{path.name}.{os.getpid()}.part")    # atomic: concurrent searches

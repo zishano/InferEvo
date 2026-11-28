@@ -12,6 +12,7 @@ Tier-2 separately (confirm()).
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import time
 from dataclasses import asdict, replace
@@ -33,7 +34,7 @@ DEFAULT_SLO = {"ttft_s": 2.0, "tpot_s": 0.05}   # assumption; recorded per entry
 FITS = (Path("E0040_grouped_surrogates"), Path("E0054_b300_surrogates"))
 # Prefill surrogates with mechanism lowering options; name suffix from
 # `option_suffix` (-mc<k> M-MOECHUNK, -rd M-RANKDISPATCH).
-OPTION_FITS = (Path("E0045_moechunk_surrogates"), Path("E0048_rankdispatch_surrogates"),
+OPTION_FITS = (Path("E0071_prefill_budgets"), Path("E0045_moechunk_surrogates"), Path("E0048_rankdispatch_surrogates"),
                Path("E0050_fp8_surrogates"), Path("E0054_b300_surrogates"))
 
 
@@ -57,17 +58,29 @@ def _surrogates(hardware: str, tp: int, ep: int = 16, pp: int = 1, opts: dict | 
     """(prefill model, decode model or None, validated budgets) for one side's layout."""
     name = f"{hardware}-tp{tp}-ep{ep}-pp{pp}" + option_suffix(opts or {})
     dirs = OPTION_FITS if opts else FITS
-    path = next((p for p in (E / d / name / "result.json" for d in dirs) if p.is_file()), None)
+    path = next((p for p in (E / d / name / "result.json" for d in dirs) if _frozen(p)), None)
     if path is None:
         raise KeyError(f"no validated Tier-1 surrogate for {hardware} TP{tp} EP{ep} PP{pp}"
                        + (f" options {opts}" if opts else ""))
     r = json.loads(path.read_text())
-    return r["prefill"], _validated_decode(r), (128, 512, 2048)
+    # Budgets beyond 2048 need their own loaded held-out check (E0071, D23 5 %).
+    budgets = tuple(b for b in r.get("budgets", (128, 512, 2048))
+                    if b <= 2048 or abs(r.get("budget_checks", {}).get(str(b), {}).get("ttft_p50_err", 1.0)) <= 0.05)
+    return r["prefill"], _validated_decode(r), budgets
 
 
 # Decode surrogates validated to larger rounds: <name>-b<N> (E0056: 128 on
 # EP16; E0062: EP32 b256, EP64 b512 — layouts that exist only as such fits).
-BATCH_FITS = (Path("E0056_decode_batch128"), Path("E0062_large_decode_instances"))
+# A search freezes the surrogate set at its start: fits whose result.json is
+# newer than INFEREVO_FITS_BEFORE (epoch seconds, set by tools/optimize.py)
+# are ignored, so a fit finishing mid-search cannot change the model set
+# (E0069 B300 was confounded that way).
+def _frozen(path: Path) -> bool:
+    cut = os.environ.get("INFEREVO_FITS_BEFORE")
+    return path.is_file() and (cut is None or path.stat().st_mtime <= float(cut))
+
+
+BATCH_FITS = (Path("E0056_decode_batch128"), Path("E0062_large_decode_instances"), Path("E0068_decode_batch16"))
 BATCHES = (128, 256, 512)
 
 
@@ -75,8 +88,9 @@ def _decode_model(dep: Deployment, opts: dict) -> dict:
     """The decode model for `dep`: the first validated fit (base, then larger
     validated batches) whose max_requests covers decode_max_batch. Batch fits
     carry their own lowering options, so options never mix."""
-    layout = (dep.hardware, dep.decode_tp, dep.decode_ep, dep.decode_pp)
-    name = f"{dep.hardware}-tp{dep.decode_tp}-ep{dep.decode_ep}-pp{dep.decode_pp}" + option_suffix(opts)
+    hw = dep.side_hardware("decode")
+    layout = (hw, dep.decode_tp, dep.decode_ep, dep.decode_pp)
+    name = f"{hw}-tp{dep.decode_tp}-ep{dep.decode_ep}-pp{dep.decode_pp}" + option_suffix(opts)
     try:
         _, base, _ = _surrogates(*layout, opts)
         bases = [base]
@@ -84,12 +98,12 @@ def _decode_model(dep: Deployment, opts: dict) -> dict:
         base, bases = None, []
     paths = ([] if opts else [E / LARGE_DECODE[layout]] if layout in LARGE_DECODE else []) + \
             [E / d / f"{name}-b{n}" / "result.json" for n in BATCHES for d in BATCH_FITS]
-    candidates = bases + [_validated_decode(json.loads(p.read_text())) for p in paths if p.is_file()]
+    candidates = bases + [_validated_decode(json.loads(p.read_text())) for p in paths if _frozen(p)]
     for dec in candidates:
         if dec is not None and dep.decode_max_batch <= dec["key"].get("max_requests", 32):
             return dec
     if not candidates:
-        raise KeyError(f"no validated Tier-1 surrogate for decode {dep.hardware} TP{dep.decode_tp} "
+        raise KeyError(f"no validated Tier-1 surrogate for decode {hw} TP{dep.decode_tp} "
                        f"EP{dep.decode_ep} PP{dep.decode_pp}")
     if bases and base is None:
         raise KeyError(f"decode surrogate for TP{dep.decode_tp} EP{dep.decode_ep} PP{dep.decode_pp} "

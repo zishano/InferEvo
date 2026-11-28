@@ -121,7 +121,7 @@ def _solve(target, value, lo=0.7, hi=1.6, steps=22):
 
 def fit(here: Path, hw: str, tp: int, ep: int, pp: int, *, decode_requests: int = 32,
         prefill: dict | None = None, threads: int = 40, runs=(RUN_A, RUN_B), log=print,
-        options: dict | None = None, decode_options: dict | None = None) -> dict:
+        options: dict | None = None, decode_options: dict | None = None, budgets=BUDGETS) -> dict:
     """Fit (or reuse a fixed `prefill` model, then only decode is calibrated)
     and calibrate; writes here/result.json. Returns it. `options` /
     `decode_options` = per-side lowering options (mechanism variables)."""
@@ -136,7 +136,7 @@ def fit(here: Path, hw: str, tp: int, ep: int, pp: int, *, decode_requests: int 
     jobs = []
     if prefill is None:
         (here / "configs").mkdir(parents=True, exist_ok=True)
-        for budget, seed in zip(BUDGETS, (40, 41, 42)):
+        for budget, seed in zip(budgets, range(40, 40 + len(budgets))):
             d = layout_dep(hw, tp, ep, pp, budget, options=options)
             path = here / "configs" / f"{d.key}.toml"      # per-side lowering applied
             te.write_config(tier2_config(d), path)
@@ -163,10 +163,11 @@ def fit(here: Path, hw: str, tp: int, ep: int, pp: int, *, decode_requests: int 
             test = lambda s: s["index"] % 5 == 0
             pre = tier1.fit_round_sums([s["rounds"] for s in samples if not test(s)],
                                        [s["engine_s"] for s in samples if not test(s)],
-                                       dict(key, stage="p", target="Tier-2 engine TTFT/rounds, budgets 128/512/2048, prompts to 40k",
+                                       dict(key, stage="p", target="Tier-2 engine TTFT/rounds, budgets " + "/".join(map(str, budgets)) + ", prompts to 40k",
                                             **({"options": options} if options else {})))
             rel = lambda s: abs(sum(pre.step_time(r) for r in s["rounds"]) - s["engine_s"]) / s["engine_s"]
-            result["prefill_heldout"] = {b: {"median": statistics.median(v), "max": max(v)} for b in BUDGETS
+            result["budgets"] = list(budgets)
+            result["prefill_heldout"] = {b: {"median": statistics.median(v), "max": max(v)} for b in budgets
                                          for v in [[rel(s) for s in samples if test(s) and s["budget"] == b]]}
         else:
             pre = tier1.Tier1Model(**prefill)

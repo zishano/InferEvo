@@ -1,0 +1,27 @@
+{
+ "rate_per_gpu": {
+  "prefill b300": 0.5197,
+  "prefill h200": 0.2834,
+  "decode b300": 0.4391,
+  "decode h200": 0.2639
+ },
+ "comparative_advantage": {
+  "prefill_b300_over_h200": 1.8340080864093422,
+  "decode_b300_over_h200": 1.6636765803267368,
+  "ratio": 1.1023825833078404
+ },
+ "bound_64_64_mixed_decode_pool": 0.017101689895644423,
+ "bound_free_composition": 0.024880471070640953,
+ "side_independence": {
+  "b300->h200 EP32 b256": {
+   "predicted": 16.89032285376891,
+   "measured": 16.70838051883862,
+   "err": -0.010771986806024425
+  },
+  "h200->b300 EP32 b256": {
+   "predicted": 18.134467772997585,
+   "measured": 18.220618156107065,
+   "err": 0.004750643039977076
+  }
+ }
+}

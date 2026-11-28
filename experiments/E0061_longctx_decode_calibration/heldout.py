@@ -1,5 +1,9 @@
 """E0061 (data): held-out long-context Tier-2 run at 128 GPUs (D28).
 
+DEFERRED (user, 2026-11-28: no Tier-2 confirmations for now; a 128-GPU Tier-2
+run is ~1 day per ~1200 requests, D28 amendment). Stopped after 1.5 h, no
+output. Kept for when Tier-2 confirmations resume.
+
 E0060 (P1:D1) showed decode surrogates calibrated on short contexts are ~8 %
 optimistic on agent decode (contexts 2-20k); its Tier-2 run (seed 60) is the
 calibration data. This is the held-out run and a 128-GPU Tier-2 check of the

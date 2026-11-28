@@ -22,6 +22,7 @@ import argparse
 import heapq
 import itertools
 import json
+import os
 import multiprocessing
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -58,14 +59,21 @@ def args_():
     a.add_argument("--feedback", default="resource", choices=search.GRANULARITIES,
                    help="feedback granularity the agent sees (Phase 3 ablation; default resource)")
     a.add_argument("--grid", action="store_true", help="evaluate the whole space instead")
+    a.add_argument("--select", default="capacity", choices=["capacity", "pareto"],
+                   help="capacity: expand children of the highest-capacity parent first (default); pareto: "
+                        "alternate that with the frontier point of largest exclusive hypervolume")
+    a.add_argument("--decode-width", default="wide", choices=["wide", "fixed"],
+                   help="wide: decode instances of 16/32/64 GPUs (default); fixed: 16 only (control)")
     a.add_argument("--ledger", type=Path, default=None, help="JSONL ledger (default experiments/_optimize/)")
     return a.parse_args()
 
 
 A = args_()
+os.environ.setdefault("INFEREVO_FITS_BEFORE", repr(time.time()))   # freeze the surrogate set (controller._frozen)
 PB = search.Problem(hardware=A.hardware, gpus=A.gpus, isl=A.isl, osl=A.osl, ttft_s=A.ttft_slo,
                     tpot_s=A.tpot_slo, requests=A.requests, duration=A.duration, allow_precision=A.allow_fp8,
-                    workload=A.workload, turns=A.turns)
+                    workload=A.workload, turns=A.turns,
+                    decode_layouts=search.DECODE_LAYOUTS if A.decode_width == "wide" else search.LAYOUTS)
 N = PB.instances
 if A.gpus % EP or N < 2:
     raise SystemExit("--gpus must be a multiple of 16 and >= 32")
@@ -109,7 +117,8 @@ def new_ledger(stem: str) -> Path:
 def main():
     shape = f"agent{A.turns}" if A.workload == "agent" else f"isl{A.isl}-osl{A.osl}"
     ledger = A.ledger or new_ledger(time.strftime(
-        f"%Y%m%d-%H%M%S-{A.hardware}-{A.gpus}gpu-{shape}" + ("-fp8" if A.allow_fp8 else "")))
+        f"%Y%m%d-%H%M%S-{A.hardware}-{A.gpus}gpu-{shape}" + ("-fp8" if A.allow_fp8 else "")
+        + ("-d16" if A.decode_width == "fixed" else "") + ("-pareto" if A.select == "pareto" else "")))
     start = Deployment(hardware=A.hardware, prefill_instances=N // 2, decode_instances=N - N // 2, prefill_budget=512)
     print(f"{A.gpus} x {A.hardware.upper()} ({N} instances x {EP} GPUs), "
           + (f"agent sessions x {A.turns} turns, " if A.workload == "agent" else f"ISL {A.isl} OSL {A.osl}, ")
@@ -141,6 +150,34 @@ def main():
                 yield d, e
         if A.grid:
             list(batch(todo))
+        elif A.select == "pareto":
+            # pending: (move prio, tie, deployment, why, parent key). Even picks
+            # follow the capacity rule (as --select capacity); odd picks expand
+            # the frontier member with the largest exclusive hypervolume.
+            pending = [(0, next(tie), start, "start: balanced P:D, budget 512", None)]
+            parent_cap = lambda c: seen[c[4]]["capacity_rps"] if c[4] in seen else 0.0
+
+            def pick(step):
+                by_capacity = lambda i: (-parent_cap(pending[i]), pending[i][0], pending[i][1])
+                if step % 2 == 0:
+                    return min(range(len(pending)), key=by_capacity)
+                front = search.frontier(list(seen.values()))
+                gain = dict(zip((r["key"] for r in front), search.hv_contributions(front)))
+                ok = [i for i in range(len(pending)) if pending[i][4] in gain]
+                return min(ok, key=lambda i: (-gain[pending[i][4]], pending[i][0], pending[i][1])) if ok \
+                    else min(range(len(pending)), key=by_capacity)
+            step = 0
+            while pending and len(seen) < A.evals:
+                picked = []
+                while pending and len(picked) < min(A.parallel, A.evals - len(seen)):
+                    _, _, d, why, _ = pending.pop(pick(step))
+                    if d.key not in seen and d.key not in {p.key for p, _ in picked}:
+                        picked.append((d, why + (" [frontier]" if step % 2 else "")))
+                        step += 1
+                for d, e in batch(picked):
+                    for prio, nxt, why in moves(d, e):
+                        if nxt.key not in seen and legal(nxt):
+                            pending.append((prio, next(tie), nxt, why, d.key))
         else:
             while heap and len(seen) < A.evals:
                 picked = []

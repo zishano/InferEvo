@@ -43,5 +43,17 @@ class MoveTests(unittest.TestCase):
         self.assertEqual(fast["p"].coef, base["p"].coef)
 
 
+class ParetoTests(unittest.TestCase):
+    def test_frontier_and_exclusive_hypervolume(self):
+        rows = [{"key": k, "capacity_rps": 1.0, "tokens_per_s_gpu": g, "tokens_per_s_user": u}
+                for k, g, u in (("a", 10, 1), ("b", 8, 3), ("c", 7, 2), ("d", 4, 5), ("e", 4, 4), ("z", 9, 0))]
+        rows.append({"key": "dead", "capacity_rps": 0.0, "tokens_per_s_gpu": 99, "tokens_per_s_user": 99})
+        front = search.frontier(rows)
+        self.assertEqual([r["key"] for r in front], ["a", "b", "d"])   # c, e, z dominated; zero capacity skipped
+        hv = search.hv_contributions(front)
+        self.assertEqual(hv, [(10 - 8) * 1, (8 - 4) * (3 - 1), 4 * (5 - 3)])
+        self.assertEqual(sum(hv) + 8 * 1 + 4 * 3 - 4 * 1, 10 * 1 + 8 * 3 + 4 * 5 - 8 * 1 - 4 * 3)  # union check
+
+
 if __name__ == "__main__":
     unittest.main()

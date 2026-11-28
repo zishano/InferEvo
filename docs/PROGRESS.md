@@ -343,6 +343,36 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   (`optimize.sh --hardware h200|b300 --gpus 128 --evals 56`). Then: 600 s
   re-scores, AFD against the wide-decode baseline.
 
+- RESUMED 2026-11-28 with D28 (all tests at 128 GPUs). E0063: EP32 decode
+  instances (P4 + D2 x EP32 b256) +12.7 % on both: H200 16.89 req/s, B300
+  28.10 (600 s, Tier-1). Search move fix: decode width changes rescale the
+  batch. Phase 5 directions closed with evidence: heterogeneous P/D on
+  {H200, B300} (E0064: comparative advantage 1.10 bounds the gain at
+  <= +2.5 %; forced type splits −25..−31 %) and AFD (E0065, graph bound:
+  attention and experts both HBM-bound, B300 x1.60 on both; never
+  compute-bound at feasible batches). Wide EP stays the Phase 5 result.
+  Tier-2 at 128 GPUs is ~1 day per 1200 requests (D28 amendment); user
+  decision: Tier-2 confirmations deferred, Tier-1 at 128 GPUs for every test
+  (E0061 128-GPU Tier-2 stopped; EP64 fits continue as calibration).
+  E0066 graph-bound robustness: EP32 gain holds except eager 10 us/kernel
+  launch; EP64 fragile (network x0.25). E0067 Pareto: hypervolume x1.06 on
+  both vs the fixed-width control at equal budget. Phase 5 report:
+  docs/PHASE5_REPORT.md (wide EP adopted, hetero P/D rejected, AFD screened
+  out).
+  Then: E0068 per-GPU decode batch 16 (B300 EP16 b256 validated; H200 EP16
+  b256 infeasible in engine admission, OPEN; EP32 b512 fits running; EP64
+  fits lost to a session restart). Agent workload with wide EP: H200 6.30,
+  B300 13.90 sess/s. E0069 `--select pareto`: H200 hypervolume x1.27 at the
+  same best. Lesson: freeze the surrogate set during a search (the
+  controller picks up new fits mid-run; B300 E0069 invalid as run) -> fixed
+  (`INFEREVO_FITS_BEFORE`); frozen rerun: B300 P4 D2 x EP32 b512 rd 32.70
+  req/s at 600 s (+16 %), pareto hypervolume x1.07. EP64 fits rerunning.
+- Phase 6 started. E0070 (ANALYTIC): on faster hardware HBM bandwidth is the
+  lever (2x -> capacity x1.58; compute x1.12; network x1.06); optimum
+  structure stable. B300 prefill is memory-bound at 2048-token chunks ->
+  E0071 fits prefill budgets 4096/8192 (running; search BUDGETS extended,
+  gated per fit by a loaded held-out check).
+
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode
    surrogates; re-score E0058/E0059 optima.
