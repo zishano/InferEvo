@@ -1,0 +1,125 @@
+{
+ "experiment": "E0070",
+ "evidence": "ANALYTIC: Tier-1 base rates x graph-bound speedups",
+ "hardware": "b300",
+ "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "a2f0da6bc324a44ecf9f976583a597ab4601b4ef",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "b25cfe4f659b902d8475c1074d5ac66f445e6bde",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "12c0a4e540fcef0825341c5f7480efd96264529bc4a65a47990368e0aaf4f3c3"
+  }
+ },
+ "context": 8704,
+ "results": {
+  "base": {
+   "prefill_speedup": 1.0,
+   "decode_tok_s_gpu": {
+    "EP16 b128": 443.5102645508875,
+    "EP32 b256": 611.337023139509,
+    "EP32 b512": 999.3455315261202,
+    "EP64 b512": 773.8158905793156,
+    "EP64 b1024": 1221.4719545687026
+   },
+   "best_decode": "EP64 b1024",
+   "prefill_rate": 0.5197,
+   "decode_rate": 0.8773365835046456,
+   "prefill_gpu_share": 0.6279982885657397,
+   "capacity_rps": 41.775450952654715
+  },
+  "hbm x2": {
+   "prefill_speedup": 1.4920782065379437,
+   "decode_tok_s_gpu": {
+    "EP16 b128": 872.7884187904315,
+    "EP32 b256": 1199.5497764683294,
+    "EP32 b512": 1906.501447102908,
+    "EP64 b512": 1503.4030305064387,
+    "EP64 b1024": 2156.972370046678
+   },
+   "best_decode": "EP64 b1024",
+   "prefill_rate": 0.7754330439377695,
+   "decode_rate": 1.5492707489292024,
+   "prefill_gpu_share": 0.6664379150939242,
+   "capacity_rps": 66.14758158039326
+  },
+  "network x2": {
+   "prefill_speedup": 1.043089913198791,
+   "decode_tok_s_gpu": {
+    "EP16 b128": 456.0995135868907,
+    "EP32 b256": 642.0108859101084,
+    "EP32 b512": 1068.2760773145376,
+    "EP64 b512": 839.1868402640854,
+    "EP64 b1024": 1316.9972310069184
+   },
+   "best_decode": "EP64 b1024",
+   "prefill_rate": 0.5420938278894117,
+   "decode_rate": 0.9459487357158958,
+   "prefill_gpu_share": 0.6357000524393615,
+   "capacity_rps": 44.10996157649321
+  },
+  "compute x2": {
+   "prefill_speedup": 1.1592855844776901,
+   "decode_tok_s_gpu": {
+    "EP16 b128": 453.9280436707655,
+    "EP32 b256": 636.9272382572169,
+    "EP32 b512": 1046.7997640947126,
+    "EP64 b512": 830.6251115801424,
+    "EP64 b1024": 1294.1163913430075
+   },
+   "best_decode": "EP64 b1024",
+   "prefill_rate": 0.6024807182530557,
+   "decode_rate": 0.929514303780419,
+   "prefill_gpu_share": 0.6067345457471784,
+   "capacity_rps": 46.7898707085698
+  },
+  "hbm+network x2": {
+   "prefill_speedup": 1.5778726933904745,
+   "decode_tok_s_gpu": {
+    "EP16 b128": 887.020529101775,
+    "EP32 b256": 1221.231592227505,
+    "EP32 b512": 1992.8636705141646,
+    "EP64 b512": 1543.3283064942345,
+    "EP64 b1024": 2430.521766104534
+   },
+   "best_decode": "EP64 b1024",
+   "prefill_rate": 0.8200204387550298,
+   "decode_rate": 1.7457508168173759,
+   "prefill_gpu_share": 0.6804000212512752,
+   "capacity_rps": 71.4165662662915
+  },
+  "all x2": {
+   "prefill_speedup": 2.0,
+   "decode_tok_s_gpu": {
+    "EP16 b128": 887.020529101775,
+    "EP32 b256": 1222.674046279018,
+    "EP32 b512": 1998.6910630522405,
+    "EP64 b512": 1547.6317811586312,
+    "EP64 b1024": 2442.943909137405
+   },
+   "best_decode": "EP64 b1024",
+   "prefill_rate": 1.0394,
+   "decode_rate": 1.7546731670092912,
+   "prefill_gpu_share": 0.6279982885657397,
+   "capacity_rps": 83.55090190530943
+  }
+ }
+}
