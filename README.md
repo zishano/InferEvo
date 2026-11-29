@@ -93,19 +93,37 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 ## 当前进展
 
-研究对象是 Kimi 系列 MoE 模型（MLA + KDA 混合注意力），按官方精度建模，硬件为 H200 / B300。
+研究对象是 Kimi-K3（MoE，MLA + KDA 混合注意力），默认按官方精度建模；硬件为 H200 / B300，所有部署测试都在 128 GPU 上进行。Phase 0–6 已全部完成，总结见 [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md)。
 
-| 阶段 | 内容 | 状态 |
+| 阶段 | 内容 | 主要结果 |
 |---|---|---|
-| Phase 0 | 现有系统与参考仓库源码审计 | 完成 |
-| Phase 1 | 可信成本模型与模型基线 | 完成（[报告](docs/PHASE1_REPORT.md)） |
-| Phase 2 | 通用化联合执行、Tier-1 成本查询、Agent 负载 | 完成（[报告](docs/PHASE2_REPORT.md)） |
-| Phase 3 | 稠密反馈与自主配置搜索 | 完成（[报告](docs/PHASE3_REPORT.md)） |
-| Phase 4 | 受控机制扩展 | 完成（[报告](docs/PHASE4_REPORT.md)） |
-| Phase 5 | 开放式跨层架构探索 | 已出报告（[报告](docs/PHASE5_REPORT.md)） |
-| Phase 6 | 跨硬件预测 | 计划中 |
+| Phase 0 | 现有系统与参考仓库源码审计 | 完成技术来源映射与可行性分析（[REFERENCE_ANALYSIS](docs/REFERENCE_ANALYSIS.md)） |
+| Phase 1 | 可信成本模型与模型基线 | 模型结构与精度对齐官方；硬件参数都有出处（[报告](docs/PHASE1_REPORT.md)） |
+| Phase 2 | 通用化联合执行、Tier-1 成本查询、Agent 负载 | Tier-1 与 Tier-2 误差在 1–4 % 以内（[报告](docs/PHASE2_REPORT.md)） |
+| Phase 3 | 稠密反馈与自主配置搜索 | 在 5 个场景中，瓶颈诊断都与反事实敏感性一致；做了反馈粒度消融（[报告](docs/PHASE3_REPORT.md)） |
+| Phase 4 | 受控机制扩展 | 搭建组件清单、影响闭包和机制生命周期，4 个机制晋升（[报告](docs/PHASE4_REPORT.md)） |
+| Phase 5 | 开放式跨层架构探索 | 采纳 wide-EP decode；否决异构 P/D；筛除 AFD（[报告](docs/PHASE5_REPORT.md)） |
+| Phase 6 | 跨硬件预测与迁移 | 两种硬件分别得到最优解；做了机制迁移与未来硬件参数化分析（[报告](docs/PHASE6_REPORT.md)） |
 
-已晋升（PROMOTED）的机制：
+### 容量演进
+
+条件：128 GPU，8K/1K，SLO 为 TTFT 5 s / TPOT 50 ms，600 s 探测，Tier-1。
+
+| 阶段 | H200 (req/s) | B300 (req/s) |
+|---|---|---|
+| Phase 3 结束（无新机制） | 9.9 | — |
+| Phase 4 结束（新机制，decode batch 128） | 15.0 | 24.9 |
+| + wide-EP decode（EP32） | 16.9 | 28.1 |
+| + 每 GPU 16 个 decode 请求 | —（8K 下没有有效模型） | 32.7 |
+| + prefill budget 4096 | **17.1** | **36.4** |
+
+当前最优结构：
+- **prefill**：4 个 16 GPU 实例，PP4×EP4，开启 expert chunking（8）和 rank dispatch，budget 4096。
+- **decode**：2 个 32 GPU 实例，EP32，batch 256（H200）/ 512（B300）。
+
+如果再开启 FP8 线性层（需显式开启，模型质量未验证），容量还能多约 7–8 %。
+
+### 已晋升（PROMOTED）的机制
 
 | 机制 | 说明 |
 |---|---|
@@ -114,16 +132,26 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 | M-FP8LINEAR | 非专家线性层 block-FP8（W8A8），需显式开启；模型质量未验证 |
 | M-KVRETAIN | 在 prefill 实例上保留 session KV（前缀缓存 + KDA state 快照） |
 
-Phase 5 主要结论（128 GPU，8K/1K，SLO 5 s / 50 ms，Tier-1）：
+### 主要发现
 
-- **采纳 wide-EP decode 实例**：两种硬件的容量都提升约 +12.7 %。
-- **否决 H200/B300 异构 P/D**：收益上限不超过 +2.5 %。
-- **筛除 AFD**：graph bound 显示 attention 和专家部分都受 HBM 带宽限制。
+- **扩展设计空间的价值**：在相同预算和评估器下，扩展后的设计空间让最优容量提升 +9 % / +14 %，Pareto 前沿 hypervolume ×1.06（E0067）。
+- **跨硬件迁移不对称**（E0072）：每个机制在两种 GPU 上都有收益，但幅度差 2–10 倍。把 H200 的最优结构搬到 B300 会损失 22.9 %；B300 的最优结构在 H200 上无法部署。
+- **未来硬件**（E0070，ANALYTIC）：HBM 带宽是主要杠杆。带宽 ×2 时容量 ×1.58，算力 ×2 时 ×1.12，网络 ×2 时 ×1.06；最优结构的形态保持不变。
+- **搜索策略**（E0076）：MAP-Elites 选择被 Pareto 选择支配，因此推荐继续使用 Pareto（`--select pareto`）。
+- **验证策略**（E0075）：按影响闭包选择回归测试，只需运行 67 个单元中的 20–35 个，就能抓住全量测试能抓到的 7/7 个故障。
 
-详细状态与下一步见 [`docs/PROGRESS.md`](docs/PROGRESS.md) 和 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
+### 可信度与待决事项
+
+- 所有结果都是仿真预测，没有真实硬件数据。
+- Tier-1 已按布局对 Tier-2 做留出验证：8K/1K 下单实例误差约 1 %，Agent 长上下文场景约偏乐观 8 %。
+- 128 GPU 规模的 Tier-2 复核按用户决定暂缓（约 1 天 / 1200 请求）。batch 128–512 的 decode surrogate 只在短 prompt 上做过负载校准。
+- 待决事项：最终最优解的 Tier-2 复核、接入外部 LLM 作为机制提出者（需要批准）、按成本归一化的比较（缺少有来源的 GPU 价格）、batch 相关的 GEMM 效率模型（可能改变 AFD 的结论）。
+
+详细状态见 [`docs/PROGRESS.md`](docs/PROGRESS.md)，路线图见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
 
 ## 文档索引
 
+- [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md)：最终报告（交付物、各阶段结果、对照实验、可信度）
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：分层结构、职责归属、执行契约
 - [`docs/COMPONENT_DESIGN.md`](docs/COMPONENT_DESIGN.md)：组件设计
 - [`docs/DECISIONS.md`](docs/DECISIONS.md)：设计决策及证据（D1…）
