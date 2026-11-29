@@ -372,6 +372,24 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   structure stable. B300 prefill is memory-bound at 2048-token chunks ->
   E0071 fits prefill budgets 4096/8192 (running; search BUDGETS extended,
   gated per fit by a loaded held-out check).
+  E0071 done: budgets validated B300 4096/8192, H200 4096. 600 s optima:
+  B300 P4 D2 x EP32 b512 rd budget 4096 36.44 req/s (Phase 4 end 24.9:
+  +46 %); H200 P4 D2 x EP32 b256 rd budget 4096 17.07 (15.0: +14 %).
+  E0072 migration: every mechanism gains on both GPUs; sizes differ
+  (wide decode −16/−20 % if removed, budget 4096 −1/−10 %, per-GPU 16 B300
+  −23 %); H200 -> B300 transfer now loses 23 % (E0055 lossless no longer
+  holds), B300 -> H200 not deployable (no validated b512 decode on H200).
+  Running: EP64 fits (B300 run A done after ~4 h). Next: EP64 in the search,
+  Phase 6 report.
+- E0073–E0075 done (HBM capacity, scale-up proxy, control-strategy
+  ablation; SIM-DEFECT-4 fixed in simthesizer 107e2a0, new routing test
+  5069517); PHASE6_REPORT.md and FINAL_REPORT.md written.
+- E0076: MAP-Elites selection (`--select qd`) vs pareto vs capacity, frozen
+  model set: same optimum in all six searches (H200 17.26, B300 37.64 req/s
+  at 300 s); qd is dominated by pareto (hypervolume x1.05/x1.06 vs
+  x1.31/x1.08; fewer niches). Pareto stays recommended.
+  Running: EP64 b512 fits (H200 run A + B, B300 run B; started 03:10
+  2026-11-29). Next: add EP64 to the search and re-score at 600 s.
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

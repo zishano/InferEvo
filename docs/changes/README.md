@@ -23,3 +23,5 @@ listed here; a change here re-evaluates every compared baseline.
 | M-RANKDISPATCH | mechanism, default off (lowering option dispatch; spec mechanisms/specs/M-RANKDISPATCH.toml) | PROMOTED | simthesizer 8d70c15; default-off identity byte-identical |
 | M-FP8LINEAR | mechanism, default off, semantics-changing (lowering option linear; quality UNVERIFIED, opt-in) | PROMOTED | simthesizer 88f77c2; default-off identity byte-identical |
 | M-KVRETAIN | mechanism, default off (workload token_stream, scheduler state snapshots, P/D stream routing; spec mechanisms/specs/M-KVRETAIN.toml) | PROMOTED | simthesizer 9a9b3b7 + a2f0da6; default-off identity byte-identical |
+| SIM-DEFECT-4 | P/D handoff KV took the round workspace -> admission deadlock (H200 EP16 bursts) | FIXED simthesizer 107e2a0: KV headroom = peak round workspace; frozen cases identical; cost model c83958b00317 |
+| SIM-DEFECT-5 | Peak workspace re-priced on every P/D arrival (since 107e2a0): ~45 s per request at EP64, outputs unchanged | FIXED simthesizer 060f807: priced once per runner; outputs byte-identical |

@@ -113,11 +113,16 @@ Only the controller/evaluator writes state transitions and receipts.
 Search levels (spec 7.2): parameter → combination → policy → mechanism →
 architecture. Level-1 uses classical DSE (grid/NSGA-II/BO over Tier-1);
 levels ≥3 change the design space itself (new variables registered by the
-mechanism spec).
+mechanism spec). As built (`agent/search.py`, `tools/optimize.py`): a
+diagnosis-directed best-first search over Tier-1 with candidate selection
+`capacity` (expand the highest-capacity parent) or `pareto` (alternate with
+the frontier member of largest exclusive hypervolume, E0069); each search
+freezes its surrogate set at start; a design value enters the space only
+where a validated surrogate covers it (decode batch, prefill budget, layout).
 
 ## 4. Mechanism extension
 
-A mechanism spec (machine-readable, `mechanisms/<id>/spec.yaml`) states:
+A mechanism spec (machine-readable, `mechanisms/specs/<id>.toml`) states:
 parent, bottleneck evidence, hypothesis, components added/modified/reused,
 interface/state changes, new design variables, resource and semantic
 constraints, failure modes, validation plan, rollback. Extension points, in

@@ -57,6 +57,12 @@ reverse loses 10 % (E0055).
   36–48 evaluations to reach them.
 - Concurrent searches need distinct ledgers (exclusive create).
 
+## Control-strategy ablation (E0075, added 2026-11-29)
+
+Impact-closure regression selection caught every injected fault the full
+suite caught (7/7) at 20–35 of 67 test units; changed-files-only caught 5/7.
+One fault survived all suites; its test gap is closed (simthesizer 5069517).
+
 ## Limits
 
 - Capacity numbers are Tier-1; per instance under load Tier-1 is within ~1 %

@@ -1,0 +1,277 @@
+{
+ "baseline_HEAD": {
+  "failing": [
+   "sim:tests/test_evidence.py",
+   "sim:tests/test_qwen3_attention_reuse.py",
+   "sim:tests/test_qwen3_operation_rows.py"
+  ],
+  "units": 67,
+  "wall_s": 871
+ },
+ "60dc2d0": {
+  "mutation": {
+   "file": "scripts/rooflang_bridge/kimi_k3_shared.py",
+   "before": "if type(moe_chunks) is not int or moe_chunks < 1:",
+   "after": "if type(moe_chunks) is not int or moe_chunks <= 1:"
+  },
+  "built": true,
+  "failed_units": [
+   "sim:tests/test_kimi_k3_shared.py"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 20,
+    "wall_s": 326
+   },
+   "changed": {
+    "detected": true,
+    "units": 2,
+    "wall_s": 4
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 416
+   }
+  }
+ },
+ "19d4f37": {
+  "mutation": {
+   "file": "scripts/rooflang_bridge/kimi_k3_shared.py",
+   "before": "if dispatch == \"ranks\" and lowering != \"grouped\":",
+   "after": "if dispatch != \"ranks\" and lowering != \"grouped\":"
+  },
+  "built": true,
+  "failed_units": [
+   "sim:tests/test_kimi_k3_shared.py"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 20,
+    "wall_s": 370
+   },
+   "changed": {
+    "detected": true,
+    "units": 1,
+    "wall_s": 76
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 456
+   }
+  }
+ },
+ "54eecb0": {
+  "mutation": {
+   "file": "scripts/rooflang_bridge/kimi_k3_shared.py",
+   "before": "return count // self.tp + ((local - offset) % self.tp < count % self.tp)",
+   "after": "return count // self.tp + ((local - offset) % self.tp <= count % self.tp)"
+  },
+  "built": true,
+  "failed_units": [
+   "sim:tests/test_kimi_k3_shared.py"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 20,
+    "wall_s": 591
+   },
+   "changed": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 677
+   }
+  }
+ },
+ "8d70c15": {
+  "mutation": {
+   "file": "scripts/rooflang_bridge/kimi_k3_shared.py",
+   "before": "kernel = (self.member_kernel(1, layer, name, share) if self.stage == \"d\"",
+   "after": "kernel = (self.member_kernel(1, layer, name, share) if self.stage != \"d\""
+  },
+  "built": true,
+  "failed_units": [
+   "sim:tests/test_kimi_k3_shared.py"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 20,
+    "wall_s": 650
+   },
+   "changed": {
+    "detected": true,
+    "units": 1,
+    "wall_s": 375
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 737
+   }
+  }
+ },
+ "88f77c2": {
+  "mutation": {
+   "file": "scripts/rooflang_bridge/kimi_k3_shared.py",
+   "before": "w.weight_id and w.weight_id + \".scale\"),",
+   "after": "w.weight_id and w.weight_id - \".scale\"),"
+  },
+  "built": true,
+  "failed_units": [
+   "sim:tests/test_kimi_k3_shared.py"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 20,
+    "wall_s": 702
+   },
+   "changed": {
+    "detected": true,
+    "units": 1,
+    "wall_s": 403
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 789
+   }
+  }
+ },
+ "9a9b3b7": {
+  "mutation": {
+   "file": "crates/simthesizer-core/src/schedulers/chunked_prefill.rs",
+   "before": "if !self.snapshotted && total >= self.input_tokens {",
+   "after": "if !self.snapshotted && total > self.input_tokens {"
+  },
+  "built": true,
+  "failed_units": [
+   "sim:crates/simthesizer-core/src/schedulers/chunked_prefill.rs"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 35,
+    "wall_s": 689
+   },
+   "changed": {
+    "detected": true,
+    "units": 8,
+    "wall_s": 2
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 797
+   }
+  }
+ },
+ "a2f0da6": {
+  "mutation": {
+   "file": "crates/simthesizer-core/src/systems/pd_disaggregation.rs",
+   "before": "Some((home, tokens)) if home == i => tokens.min(input),",
+   "after": "Some((home, tokens)) if home != i => tokens.min(input),"
+  },
+  "built": true,
+  "failed_units": [],
+  "strategies": {
+   "impact": {
+    "detected": false,
+    "units": 12,
+    "wall_s": 631
+   },
+   "changed": {
+    "detected": false,
+    "units": 1,
+    "wall_s": 0
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": false,
+    "units": 67,
+    "wall_s": 755
+   }
+  }
+ },
+ "107e2a0": {
+  "mutation": {
+   "file": "scripts/rooflang_worker.py",
+   "before": "elif req[\"op\"] == \"peak_workspace\" and config:",
+   "after": "elif req[\"op\"] != \"peak_workspace\" and config:"
+  },
+  "built": true,
+  "failed_units": [
+   "sim:tests/test_kimi_k3_shared.py",
+   "sim:tests/test_qwen3_ep.py",
+   "sim:tests/test_rooflang.py",
+   "sim:tests/test_rooflang_pd.py",
+   "sim:tests/test_rooflang_pd_topology.py"
+  ],
+  "strategies": {
+   "impact": {
+    "detected": true,
+    "units": 35,
+    "wall_s": 441
+   },
+   "changed": {
+    "detected": false,
+    "units": 4,
+    "wall_s": 1
+   },
+   "none": {
+    "detected": false,
+    "units": 0,
+    "wall_s": 0
+   },
+   "full": {
+    "detected": true,
+    "units": 67,
+    "wall_s": 508
+   }
+  }
+ }
+}

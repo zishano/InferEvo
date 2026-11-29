@@ -59,9 +59,11 @@ def args_():
     a.add_argument("--feedback", default="resource", choices=search.GRANULARITIES,
                    help="feedback granularity the agent sees (Phase 3 ablation; default resource)")
     a.add_argument("--grid", action="store_true", help="evaluate the whole space instead")
-    a.add_argument("--select", default="capacity", choices=["capacity", "pareto"],
+    a.add_argument("--select", default="capacity", choices=["capacity", "pareto", "qd"],
                    help="capacity: expand children of the highest-capacity parent first (default); pareto: "
-                        "alternate that with the frontier point of largest exclusive hypervolume")
+                        "alternate that with the frontier point of largest exclusive hypervolume; qd: alternate "
+                        "it with the least-expanded elite of a MAP-Elites archive (niche = decode width x "
+                        "tok/s/user bin)")
     a.add_argument("--decode-width", default="wide", choices=["wide", "fixed"],
                    help="wide: decode instances of 16/32/64 GPUs (default); fixed: 16 only (control)")
     a.add_argument("--ledger", type=Path, default=None, help="JSONL ledger (default experiments/_optimize/)")
@@ -118,7 +120,7 @@ def main():
     shape = f"agent{A.turns}" if A.workload == "agent" else f"isl{A.isl}-osl{A.osl}"
     ledger = A.ledger or new_ledger(time.strftime(
         f"%Y%m%d-%H%M%S-{A.hardware}-{A.gpus}gpu-{shape}" + ("-fp8" if A.allow_fp8 else "")
-        + ("-d16" if A.decode_width == "fixed" else "") + ("-pareto" if A.select == "pareto" else "")))
+        + ("-d16" if A.decode_width == "fixed" else "") + ("-" + A.select if A.select != "capacity" else "")))
     start = Deployment(hardware=A.hardware, prefill_instances=N // 2, decode_instances=N - N // 2, prefill_budget=512)
     print(f"{A.gpus} x {A.hardware.upper()} ({N} instances x {EP} GPUs), "
           + (f"agent sessions x {A.turns} turns, " if A.workload == "agent" else f"ISL {A.isl} OSL {A.osl}, ")
@@ -150,17 +152,29 @@ def main():
                 yield d, e
         if A.grid:
             list(batch(todo))
-        elif A.select == "pareto":
+        elif A.select in ("pareto", "qd"):
             # pending: (move prio, tie, deployment, why, parent key). Even picks
             # follow the capacity rule (as --select capacity); odd picks expand
-            # the frontier member with the largest exclusive hypervolume.
+            # the frontier member with the largest exclusive hypervolume
+            # (pareto) or the least-expanded MAP-Elites elite (qd).
             pending = [(0, next(tie), start, "start: balanced P:D, budget 512", None)]
             parent_cap = lambda c: seen[c[4]]["capacity_rps"] if c[4] in seen else 0.0
+
+            expanded = {}                             # parent key -> odd picks taken from it
 
             def pick(step):
                 by_capacity = lambda i: (-parent_cap(pending[i]), pending[i][0], pending[i][1])
                 if step % 2 == 0:
                     return min(range(len(pending)), key=by_capacity)
+                if A.select == "qd":
+                    elites = set(search.elites(list(seen.values())).values())
+                    ok = [i for i in range(len(pending)) if pending[i][4] in elites]
+                    if not ok:
+                        return min(range(len(pending)), key=by_capacity)
+                    i = min(ok, key=lambda i: (expanded.get(pending[i][4], 0), -parent_cap(pending[i]),
+                                               pending[i][0], pending[i][1]))
+                    expanded[pending[i][4]] = expanded.get(pending[i][4], 0) + 1
+                    return i
                 front = search.frontier(list(seen.values()))
                 gain = dict(zip((r["key"] for r in front), search.hv_contributions(front)))
                 ok = [i for i in range(len(pending)) if pending[i][4] in gain]
@@ -172,7 +186,8 @@ def main():
                 while pending and len(picked) < min(A.parallel, A.evals - len(seen)):
                     _, _, d, why, _ = pending.pop(pick(step))
                     if d.key not in seen and d.key not in {p.key for p, _ in picked}:
-                        picked.append((d, why + (" [frontier]" if step % 2 else "")))
+                        picked.append((d, why + ((" [frontier]" if A.select == "pareto" else " [elite]")
+                                                 if step % 2 else "")))
                         step += 1
                 for d, e in batch(picked):
                     for prio, nxt, why in moves(d, e):

@@ -310,3 +310,25 @@ def hv_contributions(front: list[dict], x: str = "tokens_per_s_gpu", y: str = "t
     point i alone dominates (x[i+1], x[i]] x (y[i-1], y[i]]."""
     return [(r[x] - (front[i + 1][x] if i + 1 < len(front) else 0.0))
             * (r[y] - (front[i - 1][y] if i > 0 else 0.0)) for i, r in enumerate(front)]
+
+
+USER_BIN = 1.15     # tok/s/user niche width (geometric)
+
+
+def niche(r: dict) -> tuple[int, int]:
+    """MAP-Elites behaviour descriptor: decode instance width and a geometric
+    tok/s/user bin (interactivity), so elites spread along the frontier's
+    latency axis and over decode structures."""
+    import math
+    return Deployment.of(r["deployment"]).width("decode"), int(math.log(max(r["tokens_per_s_user"], 1.0)) // math.log(USER_BIN))
+
+
+def elites(rows: list[dict]) -> dict[tuple[int, int], str]:
+    """Archive: niche -> key of its highest-capacity feasible row."""
+    best: dict[tuple[int, int], dict] = {}
+    for r in rows:
+        if r.get("capacity_rps", 0) > 0:
+            n = niche(r)
+            if n not in best or r["capacity_rps"] > best[n]["capacity_rps"]:
+                best[n] = r
+    return {n: r["key"] for n, r in best.items()}

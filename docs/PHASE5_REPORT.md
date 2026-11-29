@@ -12,7 +12,7 @@ and robustness is graph-bound. Evidence levels per D11.
 |---|---|---|
 | Pareto frontier pushed under identical constraints | met | E0067: same agent, evaluator, budget (56 evals), 128 GPUs, 8K/1K, SLO 5 s / 50 ms. Hypervolume x1.060 (H200), x1.059 (B300); best capacity +9.1 % / +13.9 % (300 s probes), +12.7 % / +12.7 % at 600 s (E0063) |
 | Robust across the sensitivity band | conditional | E0066 (graph bound): EP16 -> EP32 decode tok/s/GPU +21..+39 % under 6 of 7 (H200) / 5 of 6 (B300) assumptions incl. both calibrated profiles; fails only at 10 us per kernel (eager decode). Holds with CUDA-graph decode (0.43 us calibrated gap) |
-| Mechanisms spanning serving DAG, compute graph, placement | partial | placement / resource organisation explored (wide EP: adopted; heterogeneous P/D: rejected; AFD: screened out by graph bound). Not done: QD archive (MAP-Elites), KDA/MLA separate parallelism, DCP |
+| Mechanisms spanning serving DAG, compute graph, placement | partial | placement / resource organisation explored (wide EP: adopted; heterogeneous P/D: rejected; AFD: screened out by graph bound). QD archive (MAP-Elites) tried as a selection rule (E0076: dominated by Pareto-aware selection). Not done: KDA/MLA separate parallelism, DCP |
 
 ## Capacity (128 GPUs, 8K/1K, SLO 5 s / 50 ms, 600 s probes, Tier-1, official precision)
 
@@ -20,7 +20,8 @@ and robustness is graph-bound. Evidence levels per D11.
 |---|---|---|
 | Phase 4 end (decode batch 128) | 15.0 req/s (P4 D4 EP16 b128, TPOT 43 ms, 115 tok/s/GPU) | 24.9 req/s (P3 D5 EP16 b128 rd, TPOT 18 ms, 199 tok/s/GPU) |
 | + wide-EP decode instances | **16.9 req/s** (P4 D2 x EP32 b256 rd, TPOT 37 ms, 131 tok/s/GPU) | 28.1 req/s (P4 D2 x EP32 b256 rd, TPOT 19 ms, 224 tok/s/GPU) |
-| + 16 decode requests per GPU (E0068) | no validated model (EP16 b256 infeasible in engine admission; EP32 b512 fails held-out −12.1 %) | **32.7 req/s** (P4 D2 x EP32 b512 rd, TPOT 27.5 ms, 263 tok/s/GPU, prefill-bound) |
+| + 16 decode requests per GPU (E0068) | no validated model (EP16 b256 infeasible in engine admission; EP32 b512 fails held-out −12.1 %) | 32.7 req/s (P4 D2 x EP32 b512 rd, TPOT 27.5 ms, 263 tok/s/GPU, prefill-bound) |
+| + prefill budget 4096 (E0071, Phase 6 finding E0070) | **17.1 req/s** (+1 %, TTFT p99 halved) | **36.4 req/s** (TPOT 32.6 ms, 287 tok/s/GPU, decode-bound) |
 
 Capacities sit on a 2^(1/64) grid (geometric bisection, `steady.capacity`):
 ~1.1 % per capacity, so a ratio is +-1.5 %. Both +12.7 % gains are exactly
@@ -128,6 +129,19 @@ equal budget (H200 17.07, B300 33.42), hypervolume x1.274 (H200) / x1.072
 (B300); most new frontier points come from frontier picks (12/15, 11/15).
 Searches freeze their surrogate set at start (`INFEREVO_FITS_BEFORE`): a fit
 finishing mid-search had confounded the first B300 comparison.
+
+## Search: MAP-Elites selection (E0076)
+
+`--select qd` keeps an archive of the best deployment per niche (decode
+width x tok/s/user bin of x1.15) and alternates capacity-first picks with
+expanding the least-expanded elite. Three searches per hardware with one
+frozen surrogate set: all reach the same optimum (17.26 / 37.64 req/s at
+300 s); hypervolume vs capacity-first pareto x1.31 / x1.08, qd x1.05 /
+x1.06; filled niches pareto 21 / 24, qd 18 / 19, capacity 17 / 21. QD
+selection loses to Pareto selection on every metric, including the
+coverage it targets: in a 2-D objective space the frontier is a better
+expansion signal than niche novelty. Code kept as an option; pareto remains
+the recommended mode.
 
 ## Lessons
 

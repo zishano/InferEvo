@@ -30,7 +30,8 @@ def main(name):
     hw, ep, batch = FITS[name]
     out = HERE / name
     out.mkdir(exist_ok=True)
-    runs = ((batch, 1000.0, 16, 96, 68), (batch * 3 // 2, 1000.0, 32, 128, 69))
+    heldout = int(sys.argv[2]) if len(sys.argv) > 2 else batch * 3 // 2   # SIM-DEFECT-4: H200 EP16 b256 uses 300
+    runs = ((batch, 1000.0, 16, 96, 68), (heldout, 1000.0, 32, 128, 69))
     prefill = json.loads((E / f"E0040_grouped_surrogates/{hw}-tp4-ep16-pp1/result.json").read_text())["prefill"]
     prefill["key"] = dict(prefill["key"], ep=ep, groups=ep // 4)      # decode-only fit: prefill side unused
     result = fit(out, hw, 4, ep, 1, decode_requests=batch, prefill=prefill, runs=runs, threads=24,

@@ -1,0 +1,168 @@
+{
+ "experiment": "E0072",
+ "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "a2f0da6bc324a44ecf9f976583a597ab4601b4ef",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "b1224e9f606b13c7b97cbac2bfdc0f2d8f606770",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "cc13b82477437df4c167e6faf1ac0eac0b9f16c9093ca77c08349713973e4283"
+  }
+ },
+ "optima": {
+  "h200": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-mc8-1-rdp",
+  "b300": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc8-1-rdp"
+ },
+ "results": {
+  "h200": {
+   "optimum": {
+    "capacity_rps": 17.074246410829176,
+    "tokens_per_s_gpu": 132.61351430990723,
+    "tokens_per_s_user": 27.364510197386092,
+    "tpot_p50_ms": 36.543683507827666,
+    "ttft_p99_ms": 1134.2231127989635,
+    "bottleneck": "decode",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-mc8-1-rdp"
+   },
+   "- moe_chunks": {
+    "n/a": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'dispatch': 'ranks'}\"",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-rdp"
+   },
+   "- rank dispatch": {
+    "n/a": "'prefill surrogate not validated for budget 4096'",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-mc8-1"
+   },
+   "- budget 4096": {
+    "capacity_rps": 16.89032285376891,
+    "tokens_per_s_gpu": 131.44443358275447,
+    "tokens_per_s_user": 27.026759558500274,
+    "tpot_p50_ms": 37.00036616803685,
+    "ttft_p99_ms": 2254.030010816223,
+    "bottleneck": "decode",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1-rdp"
+   },
+   "- wide decode (EP16, same per-GPU batch)": {
+    "capacity_rps": 14.357672600024857,
+    "tokens_per_s_gpu": 111.24139057335098,
+    "tokens_per_s_user": 23.391793887245555,
+    "tpot_p50_ms": 42.750034683968934,
+    "ttft_p99_ms": 973.4349913754556,
+    "bottleneck": "decode",
+    "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b4096-128-m32-128-mc8-1-rdp"
+   },
+   "@2048 - rank dispatch (mc8, leader)": {
+    "capacity_rps": 16.0,
+    "tokens_per_s_gpu": 126.9374179223764,
+    "tokens_per_s_user": 32.184619836510684,
+    "tpot_p50_ms": 31.070741400076628,
+    "ttft_p99_ms": 4909.961445764679,
+    "bottleneck": "prefill",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256-mc8-1"
+   },
+   "@2048 - both (mc1, leader)": {
+    "capacity_rps": 13.166043825231721,
+    "tokens_per_s_gpu": 104.43048906804572,
+    "tokens_per_s_user": 34.1865461022817,
+    "tpot_p50_ms": 29.25127320578481,
+    "ttft_p99_ms": 5022.526144114692,
+    "bottleneck": "prefill",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b2048-256-m32-256"
+   },
+   "transfer: b300 optimum structure": {
+    "n/a": "'no decode surrogate validated for max batch 512'",
+    "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc8-1-rdp"
+   }
+  },
+  "b300": {
+   "optimum": {
+    "capacity_rps": 36.44123631221413,
+    "tokens_per_s_gpu": 286.866012088225,
+    "tokens_per_s_user": 30.71061846237763,
+    "tpot_p50_ms": 32.56202740511594,
+    "ttft_p99_ms": 725.3745917220158,
+    "bottleneck": "decode",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc8-1-rdp"
+   },
+   "- moe_chunks": {
+    "n/a": "\"no validated Tier-1 surrogate for b300 TP4 EP4 PP4 options {'dispatch': 'ranks'}\"",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-rdp"
+   },
+   "- rank dispatch": {
+    "n/a": "'prefill surrogate not validated for budget 4096'",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc8-1"
+   },
+   "- budget 4096": {
+    "capacity_rps": 32.70070875693173,
+    "tokens_per_s_gpu": 262.50993736633325,
+    "tokens_per_s_user": 37.36173692199346,
+    "tpot_p50_ms": 26.765350928086463,
+    "ttft_p99_ms": 2925.6249505890537,
+    "bottleneck": "prefill",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b2048-512-m32-512-mc8-1-rdp"
+   },
+   "- wide decode (EP16, same per-GPU batch)": {
+    "capacity_rps": 29.028034808006378,
+    "tokens_per_s_gpu": 226.32284737357728,
+    "tokens_per_s_user": 23.496733776511032,
+    "tpot_p50_ms": 42.559106704425,
+    "ttft_p99_ms": 533.4835865592709,
+    "bottleneck": "decode",
+    "key": "b300-p4x4-d4x4-ep4-16-pp4-1-b4096-256-m32-256-mc8-1-rdp"
+   },
+   "@2048 - rank dispatch (mc8, leader)": {
+    "capacity_rps": 29.663666001334168,
+    "tokens_per_s_gpu": 238.02129983888423,
+    "tokens_per_s_user": 38.260525836083346,
+    "tpot_p50_ms": 26.136598443111417,
+    "ttft_p99_ms": 3063.984711580929,
+    "bottleneck": "prefill",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b2048-512-m32-512-mc8-1"
+   },
+   "@2048 - both (mc1, leader)": {
+    "capacity_rps": 24.675373206527055,
+    "tokens_per_s_gpu": 196.3546814961414,
+    "tokens_per_s_user": 40.303089291837715,
+    "tpot_p50_ms": 24.81199375955834,
+    "ttft_p99_ms": 5392.367411200553,
+    "bottleneck": "prefill",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b2048-512-m32-512"
+   },
+   "- 16 per GPU (b256)": {
+    "capacity_rps": 28.10003456597279,
+    "tokens_per_s_gpu": 223.32166003263313,
+    "tokens_per_s_user": 50.71509259034657,
+    "tpot_p50_ms": 19.71799614125808,
+    "ttft_p99_ms": 520.7379524946987,
+    "bottleneck": "decode",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-mc8-1-rdp"
+   },
+   "transfer: h200 optimum structure": {
+    "capacity_rps": 28.10003456597279,
+    "tokens_per_s_gpu": 223.32166003263313,
+    "tokens_per_s_user": 50.71509259034657,
+    "tpot_p50_ms": 19.71799614125808,
+    "ttft_p99_ms": 520.7379524946987,
+    "bottleneck": "decode",
+    "key": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-mc8-1-rdp"
+   }
+  }
+ }
+}

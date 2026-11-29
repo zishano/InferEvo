@@ -1,0 +1,196 @@
+{
+ "layout": {
+  "hardware": "b300",
+  "tp": 4,
+  "ep": 4,
+  "pp": 4,
+  "groups": 1,
+  "efficiency": {},
+  "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396"
+ },
+ "decode_anchors": 120,
+ "budgets": [
+  128,
+  512,
+  2048,
+  4096,
+  8192
+ ],
+ "prefill_heldout": {
+  "128": {
+   "median": 0.01663069930034288,
+   "max": 0.021505426670068908
+  },
+  "512": {
+   "median": 0.02203955136407889,
+   "max": 0.02519779254859509
+  },
+  "2048": {
+   "median": 0.007157573769811092,
+   "max": 0.023802591491761803
+  },
+  "4096": {
+   "median": 0.013766612926981843,
+   "max": 0.026909065302156365
+  },
+  "8192": {
+   "median": 0.008878909529865583,
+   "max": 0.012684011116911168
+  }
+ },
+ "decode_heldout": {
+  "median": 0.04176284910867245,
+  "max": 0.11131739115884548
+ },
+ "scales": {
+  "prefill": 0.9988438963890074,
+  "decode": 1.3180786967277527
+ },
+ "runs": {
+  "A": {
+   "tier2": {
+    "ttft_p50": 119.22179079195594,
+    "ttft_p99": 128.2812829247266,
+    "tpot_p50": 5.851879567618882
+   },
+   "rel_err": {
+    "ttft_p50": 0.0011574890468668553,
+    "ttft_p99": -0.0036259972486168968,
+    "tpot_p50": -0.24088970758543848
+   },
+   "rel_err_calibrated": {
+    "ttft_p50": 4.7258606805655745e-08,
+    "ttft_p99": -0.004967731619342053,
+    "tpot_p50": 1.3328522285860345e-08
+   }
+  },
+  "B": {
+   "tier2": {
+    "ttft_p50": 239.14453220085718,
+    "ttft_p99": 261.8923444290715,
+    "tpot_p50": 5.8514865296364995
+   },
+   "rel_err": {
+    "ttft_p50": 0.001610555415710202,
+    "ttft_p99": -0.0007760118363774327,
+    "tpot_p50": -0.24055818066908785
+   },
+   "rel_err_calibrated": {
+    "ttft_p50": 0.0004525898357863323,
+    "ttft_p99": -0.0019645913898651557,
+    "tpot_p50": 0.0006944844104626036
+   }
+  }
+ },
+ "prefill": {
+  "key": {
+   "hardware": "b300",
+   "tp": 4,
+   "ep": 4,
+   "pp": 4,
+   "groups": 1,
+   "efficiency": {},
+   "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+   "stage": "p",
+   "target": "Tier-2 engine TTFT/rounds, budgets 128/512/2048/4096/8192, prompts to 40k; x0.9988 load calibration (run A)",
+   "options": {
+    "moe_chunks": 8,
+    "dispatch": "ranks"
+   }
+  },
+  "coef": [
+   0.00757870835559512,
+   5.652112898418321e-05,
+   0.0,
+   3.359081820333333e-05,
+   1.9292205166648544e-10,
+   0.042387786842527725,
+   0.0
+  ],
+  "train_n": 70,
+  "train_median_rel_err": 0.00995339075758012,
+  "train_p90_rel_err": 0.02415660522408797,
+  "notes": []
+ },
+ "decode": {
+  "key": {
+   "hardware": "b300",
+   "tp": 4,
+   "ep": 4,
+   "pp": 4,
+   "groups": 1,
+   "efficiency": {},
+   "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+   "stage": "d",
+   "max_requests": 32,
+   "target": "exported-graph bounds, <= 32 requests, KV to 48k; x1.3181 load calibration (run A)"
+  },
+  "coef": [
+   0.0030528770404782595,
+   0.0027801652911057,
+   4.073775663171584e-09,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "train_n": 96,
+  "train_median_rel_err": 0.03908407811672004,
+  "train_p90_rel_err": 0.10971628456348859,
+  "notes": []
+ },
+ "budget_checks": {
+  "4096": {
+   "tier2": {
+    "ttft_p50": 384.9274125610993,
+    "ttft_p99": 516.5519337312307,
+    "tpot_p50": 5.887398433106172
+   },
+   "tier1": {
+    "ttft_p50": 381.6961954485887,
+    "ttft_p99": 508.9723529971302,
+    "tpot_p50": 5.873359955211796
+   },
+   "ttft_p50_err": -0.008394354382328384
+  },
+  "8192": {
+   "tier2": {
+    "ttft_p50": 336.7920459166083,
+    "ttft_p99": 416.1906687658854,
+    "tpot_p50": 5.879915401015764
+   },
+   "tier1": {
+    "ttft_p50": 331.6731791214824,
+    "ttft_p99": 408.02243983195854,
+    "tpot_p50": 5.873359955211443
+   },
+   "ttft_p50_err": -0.015198894561759713
+  }
+ },
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "a2f0da6bc324a44ecf9f976583a597ab4601b4ef",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "b1224e9f606b13c7b97cbac2bfdc0f2d8f606770",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "dd11bf21e63e6accaca617e7ce35bc455c8d1d3237e0b7a61014f05ed7698ed1"
+  }
+ }
+}

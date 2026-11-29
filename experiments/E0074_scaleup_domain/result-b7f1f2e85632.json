@@ -1,0 +1,106 @@
+{
+ "experiment": "E0074",
+ "evidence": "ANALYTIC proxy (IB/PCIe demands at NVLink speed)",
+ "links_gbs": {
+  "h200": {
+   "nvlink": 450.0,
+   "infiniband": 50.0,
+   "pcie": 64.0
+  },
+  "b300": {
+   "nvlink": 900.0,
+   "infiniband": 100.0,
+   "pcie": 128.0
+  }
+ },
+ "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "a2f0da6bc324a44ecf9f976583a597ab4601b4ef",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "b1224e9f606b13c7b97cbac2bfdc0f2d8f606770",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "4208c50ed1802036ab228eec6cbc9278ccc59cee67d7eff6e4bd980de4dd698c"
+  }
+ },
+ "context": 8704,
+ "results": {
+  "h200 EP16 8/GPU": {
+   "tok_s_gpu": 280.5677459329431,
+   "tok_s_gpu_scaleup": 282.0340656975632,
+   "gain": 0.005226259204329731
+  },
+  "h200 EP16 16/GPU": {
+   "tok_s_gpu": 463.19941983860554,
+   "tok_s_gpu_scaleup": 475.9713456332794,
+   "gain": 0.027573276752211884
+  },
+  "h200 EP32 8/GPU": {
+   "tok_s_gpu": 387.02759563362696,
+   "tok_s_gpu_scaleup": 391.1464622666552,
+   "gain": 0.010642307369026272
+  },
+  "h200 EP32 16/GPU": {
+   "tok_s_gpu": 621.8157319100336,
+   "tok_s_gpu_scaleup": 637.9496520854318,
+   "gain": 0.025946465081929437
+  },
+  "h200 EP64 8/GPU": {
+   "tok_s_gpu": 492.6614183441058,
+   "tok_s_gpu_scaleup": 497.6917991377195,
+   "gain": 0.010210624591877826
+  },
+  "h200 EP64 16/GPU": {
+   "tok_s_gpu": 754.328125258566,
+   "tok_s_gpu_scaleup": 771.0467160066955,
+   "gain": 0.022163552157622002
+  },
+  "b300 EP16 8/GPU": {
+   "tok_s_gpu": 443.5102645508875,
+   "tok_s_gpu_scaleup": 446.00277770926243,
+   "gain": 0.005619967242244117
+  },
+  "b300 EP16 16/GPU": {
+   "tok_s_gpu": 737.8180449877586,
+   "tok_s_gpu_scaleup": 756.350122965205,
+   "gain": 0.02511740950677588
+  },
+  "b300 EP32 8/GPU": {
+   "tok_s_gpu": 611.337023139509,
+   "tok_s_gpu_scaleup": 616.262301057288,
+   "gain": 0.008056567378310175
+  },
+  "b300 EP32 16/GPU": {
+   "tok_s_gpu": 999.3455315261202,
+   "tok_s_gpu_scaleup": 1029.5885073272016,
+   "gain": 0.030262781837726127
+  },
+  "b300 EP64 8/GPU": {
+   "tok_s_gpu": 773.8158905793156,
+   "tok_s_gpu_scaleup": 786.1763031917399,
+   "gain": 0.015973324873401973
+  },
+  "b300 EP64 16/GPU": {
+   "tok_s_gpu": 1221.4719545687026,
+   "tok_s_gpu_scaleup": 1247.6287125783151,
+   "gain": 0.02141412900376305
+  }
+ }
+}

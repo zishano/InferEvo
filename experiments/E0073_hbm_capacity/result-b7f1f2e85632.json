@@ -1,0 +1,102 @@
+{
+ "experiment": "E0073",
+ "evidence": "ANALYTIC (static capacity + exported workspace)",
+ "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "a2f0da6bc324a44ecf9f976583a597ab4601b4ef",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "b1224e9f606b13c7b97cbac2bfdc0f2d8f606770",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "a54a46b3cd9734dd410a43cf4a9d83428f66e8f77aec3ed3711cb3db39653e11"
+  }
+ },
+ "context": 9216,
+ "workspace_gb": {
+  "h200 EP16 8/GPU": 3.715129344,
+  "h200 EP16 16/GPU": 7.429619712,
+  "h200 EP16 32/GPU": null,
+  "h200 EP32 8/GPU": 3.716016128,
+  "h200 EP32 16/GPU": 7.43098368,
+  "h200 EP32 32/GPU": 14.860376064,
+  "h200 EP64 8/GPU": 3.716931584,
+  "h200 EP64 16/GPU": 7.432302592,
+  "h200 EP64 32/GPU": 14.86273536,
+  "b300 EP16 8/GPU": 3.715129344,
+  "b300 EP16 16/GPU": 7.429619712,
+  "b300 EP16 32/GPU": 14.8583424,
+  "b300 EP32 8/GPU": 3.716016128,
+  "b300 EP32 16/GPU": 7.43098368,
+  "b300 EP32 32/GPU": 14.860376064,
+  "b300 EP64 8/GPU": 3.716931584,
+  "b300 EP64 16/GPU": 7.432302592,
+  "b300 EP64 32/GPU": 14.86273536
+ },
+ "results": {
+  "h200 x1": {
+   "capacity_gb": 150.10988032,
+   "max_per_gpu_batch": {
+    "EP16": 8,
+    "EP32": 16,
+    "EP64": 32
+   }
+  },
+  "h200 x1.5": {
+   "capacity_gb": 225.16482048,
+   "max_per_gpu_batch": {
+    "EP16": 32,
+    "EP32": 32,
+    "EP64": 32
+   }
+  },
+  "h200 x2": {
+   "capacity_gb": 300.21976064,
+   "max_per_gpu_batch": {
+    "EP16": 32,
+    "EP32": 32,
+    "EP64": 32
+   }
+  },
+  "b300 x1": {
+   "capacity_gb": 287.42877184,
+   "max_per_gpu_batch": {
+    "EP16": 32,
+    "EP32": 32,
+    "EP64": 32
+   }
+  },
+  "b300 x1.5": {
+   "capacity_gb": 431.14315776,
+   "max_per_gpu_batch": {
+    "EP16": 32,
+    "EP32": 32,
+    "EP64": 32
+   }
+  },
+  "b300 x2": {
+   "capacity_gb": 574.85754368,
+   "max_per_gpu_batch": {
+    "EP16": 32,
+    "EP32": 32,
+    "EP64": 32
+   }
+  }
+ }
+}
