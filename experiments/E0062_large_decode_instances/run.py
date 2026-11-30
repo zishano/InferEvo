@@ -26,6 +26,7 @@ from validation.decode_rounds import reconstruct_multi
 HERE = Path(__file__).parent
 E = HERE.parent
 FITS = {f"{hw}-tp4-ep{ep}-pp1-b{b}": (hw, ep, b) for hw in ("h200", "b300") for ep, b in ((32, 256), (64, 512))}
+FITS["b300-tp4-ep64-pp1-b1024"] = ("b300", 64, 1024)     # 16 per GPU, like the B300 EP32 b512 optimum
 
 
 def main(name):

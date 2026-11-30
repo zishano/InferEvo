@@ -390,6 +390,31 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   x1.31/x1.08; fewer niches). Pareto stays recommended.
   Running: EP64 b512 fits (H200 run A + B, B300 run B; started 03:10
   2026-11-29). Next: add EP64 to the search and re-score at 600 s.
+- 2026-11-29/30: why the EP64 fits ran > 20 h. SIM-DEFECT-5 (peak workspace
+  re-priced on every P/D arrival, ~45 s per request at EP64) fixed in
+  simthesizer 060f807; then the resource solver made incremental
+  (SIM-PERF-1, a579f20): byte-identical outputs, replayed EP64 256-request
+  run 3672 -> 789 s. H200 run A finished 19:56 (16.6 h, old engine); the
+  768-request held-out runs B still run on the old engine; duplicates on
+  a579f20 started 00:58 2026-11-30 (identical results, first to finish
+  wins).
+- 2026-11-30: all four EP64 runs finished their Tier-2 runs (a579f20: ~2.4 h
+  for the 768-request run B) but the calibration failed: Tier-1 could not
+  split 32 prefill requests over EP64 ranks -> scheduler `instance_limits`
+  (simthesizer c487c90, default off, identity equal). EP64 b512 validated
+  (H200 −2.7 %, B300 −4.8 %); B300 EP64 b1024 fails (−16.4 %). E0077: H200
+  optimum P4 D1 x EP64 b512 19.66 req/s (+15 %, found by the search); B300
+  unchanged 36.44 (EP64 at 8 per GPU −6 %, frontier). Agent sessions: H200
+  7.50, B300 16.35 sess/s (prefill budgets). Reports updated. Tier-2
+  confirmations stay deferred: SIM-PERF-1 cuts their cost 3–5x, but one
+  1200-request 128-GPU 8K/1K run is still on the order of a day.
+- E0078 (the load at capacity, user request): at both optima the decode
+  batches are full and a decode-slot queue grows through the 600 s probe
+  (utilization 1.013 / 1.015; wait up to ~9 s between first and second
+  token). The stability check misses it; decode-bound capacities are
+  ~1.3–1.5 % too high. README updated with the optimum, the load table and
+  this caveat. Proposed to the user: tighten the decode stability check
+  (decision pending: it changes the capacity metric).
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

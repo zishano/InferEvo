@@ -19,12 +19,14 @@ levels per D11; projections are labelled ANALYTIC.
 | | H200 | B300 |
 |---|---|---|
 | Phase 4 end | 15.0 req/s | 24.9 req/s |
-| Now | **17.1 req/s** P4 PP4xEP4 mc8 rd budget 4096 + D2 x EP32 b256 (TPOT 36.5 ms, decode-bound) | **36.4 req/s** same structure, decode b512 (TPOT 32.6 ms, decode-bound) |
+| Now | **19.7 req/s** P4 PP4xEP4 mc8 rd budget 4096 + D1 x EP64 b512 (TPOT 29.0 ms, decode-bound; E0077) | **36.4 req/s** same prefill + D2 x EP32 b512 (TPOT 32.6 ms, decode-bound) |
 
 The optima now differ: B300 spends its TPOT headroom (19 ms at b256 vs a
 50 ms SLO) on 16 decode requests per GPU and gains from larger prefill
 chunks; H200 has neither (b512 decode fails held-out −12.1 %, EP16 b256 fails
-engine admission; budget 4096 +1 %).
+engine admission; budget 4096 +1 %) and instead widens decode to one EP64
+instance at 8 per GPU (+15 %). B300 EP64 at 8 per GPU loses (−6 %); at 16
+per GPU it fails validation (E0062 b1024, −16.4 %).
 
 ## Round 1 — future hardware (E0070, ANALYTIC)
 
@@ -81,4 +83,9 @@ on H200. E0055's lossless H200 -> B300 transfer no longer holds.
 - SIM-DEFECT-4 (admission deadlock under P/D handoff backlog) FIXED in
   simthesizer 107e2a0 (KV headroom for the peak round workspace). H200 EP16 b256 validated with a smaller held-out burst but holds
   only 176 requests at 8K contexts: no H200 gain from 16 per GPU at 8K/1K.
-- EP64 decode fits running at the time of writing.
+- EP64 decode fits done (E0062, E0077). They took 16–24 h on the engine of
+  that time: SIM-DEFECT-5 (peak workspace re-priced on every arrival) and the
+  resource solver; after SIM-PERF-1 (byte-identical, 3–5x on EP64) a
+  768-request held-out run takes ~2.4 h. The H200 migration rows (Round 3)
+  were measured at the EP32 optimum; at the EP64 optimum, EP64 -> EP32
+  costs −13 % (E0077).

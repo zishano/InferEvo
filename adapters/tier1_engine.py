@@ -76,10 +76,12 @@ def tier1_config(tier2: dict, models: dict[str, Tier1Model], retention: bool = F
             if retention and side == "prefill_instances":
                 sched["enable_prefix_caching"] = True
                 sched["state_checkpoint_tokens"] = 64       # KDA chunk: state materialized there
-            for key in ("max_batch", "max_num_batched_tokens"):
-                if sched[key] % ep:
-                    raise ValueError(f"{key}={sched[key]} not divisible by EP={ep}")
-                sched[key] //= ep
+            keys = ("max_batch", "max_num_batched_tokens")
+            if any(sched[key] % ep for key in keys):
+                sched["instance_limits"] = True      # e.g. 32 requests on an EP64 instance
+            else:
+                for key in keys:
+                    sched[key] //= ep
     return cfg
 
 

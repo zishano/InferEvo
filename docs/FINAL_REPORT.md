@@ -1,6 +1,6 @@
 # InferEvo final report
 
-Date 2026-11-29. Engines: simthesizer `5069517`, rooflang `dbe1486`
+Date 2026-11-30. Engines: simthesizer `c487c90`, rooflang `dbe1486`
 (branches `inferevo/phase1-base`), cost model `c83958b00317` (pricing
 identical to `b7f1f2e85632`; see SIM-DEFECT-4). Model Kimi-K3 (official
 precision unless marked), hardware H200 and B300, all deployment tests at
@@ -47,12 +47,15 @@ and KV code).
 | Phase 4 end (mechanisms, batch 128) | 15.0 | 24.9 |
 | + wide-EP decode (EP32) | 16.9 | 28.1 |
 | + 16 decode requests per GPU | — (no valid model at 8K) | 32.7 |
-| + prefill budget 4096 | **17.1** | **36.4** |
+| + prefill budget 4096 | 17.1 | **36.4** |
+| + one EP64 decode instance (H200) | **19.7** | — (34.1: 8 per GPU loses to EP32 at 16) |
 
 Optima: prefill 4 x 16 GPUs PP4xEP4, expert chunking (8) + rank dispatch,
-budget 4096; decode 2 x 32 GPUs EP32, batch 256 (H200) / 512 (B300).
-Agent workload (8-turn sessions, KV retention): H200 6.30, B300 13.90
-sessions/s (300 s; decode surrogates ~8 % optimistic at agent contexts).
+budget 4096; decode 1 x 64 GPUs EP64 batch 512 (H200; needs network >= x0.5
+of datasheet and CUDA-graph decode, E0066) / 2 x 32 GPUs EP32 batch 512
+(B300). Agent workload (8-turn sessions, KV retention): H200 7.50, B300
+16.35 sessions/s (300 s; prefill budgets 4096 / 8192; decode surrogates ~8 %
+optimistic at agent contexts).
 FP8 linears (opt-in, quality UNVERIFIED) add ~7–8 % on top (Phase 4).
 
 ## 4. Control experiments (spec 15)
@@ -64,7 +67,7 @@ FP8 linears (opt-in, quality UNVERIFIED) add ~7–8 % on top (Phase 4).
 | Agent autonomous parameter search | E0042 / E0043 (reaches the grid optimum in 16 evals), all `experiments/_optimize` searches |
 | Agent mechanism combination | A–E step D co-searches (E0044, E0047, E0049, E0059); searches over all promoted options |
 | Agent-added mechanisms | M-MOECHUNK, M-RANKDISPATCH, M-FP8LINEAR, M-KVRETAIN through the lifecycle (Phase 4) |
-| Agent cross-layer architecture exploration | Phase 5: E0062–E0069 (wide EP; hetero P/D; AFD), selection rules E0069 / E0076 |
+| Agent cross-layer architecture exploration | Phase 5: E0062–E0069, E0077 (wide EP incl. EP64; hetero P/D; AFD), selection rules E0069 / E0076 |
 | Component control strategies | E0075: impact-closure regression selection catches 7/7 faults the full suite catches at 20–35 of 67 units; changed-only 5/7; none 0/7; one fault no suite caught -> test added (simthesizer 5069517) |
 | Feedback granularity | E0042 / E0043 (resource = queue > slo > none) |
 | H200 / B300 independent optimisation + migration | E0055, E0072 |
@@ -73,9 +76,9 @@ FP8 linears (opt-in, quality UNVERIFIED) add ~7–8 % on top (Phase 4).
 Value of extending the design space over a fixed one (spec 15, last
 paragraph): at equal budget and evaluator, the extended space raises best
 capacity +9 / +14 % and frontier hypervolume x1.06 (E0067); successive
-extensions take H200 from 9.9 to 17.1 req/s and B300 from 24.9 (Phase 4
+extensions take H200 from 9.9 to 19.7 req/s and B300 from 24.9 (Phase 4
 end) to 36.4; each extension's contribution is measured by leave-one-out on
-both GPUs (E0072).
+both GPUs (E0072, E0077).
 
 ## 5. Credibility
 
@@ -88,7 +91,11 @@ both GPUs (E0072).
   load-calibrated on tiny prompts only.
 - Simulator defects found and fixed: SIM-DEFECT-1 (batched weight reads),
   -2 (fixed state in non-shared handoff), -3 (negative surrogate
-  coefficients -> NNLS), -4 (admission deadlock: KV took round workspace).
+  coefficients -> NNLS), -4 (admission deadlock: KV took round workspace),
+  -5 (peak workspace re-priced on every arrival: wall time only).
+- Simulator speed: SIM-PERF-1 made the resource solver incremental with
+  byte-identical results (EP64 Tier-2 3–5x faster; verified by replay,
+  per-event debug cross-checks and the identity cases).
 - Sources verified at the cited level (`docs/TECH_SOURCE_MAP.md`); assumed
   values are labelled (e.g. hetero spine).
 

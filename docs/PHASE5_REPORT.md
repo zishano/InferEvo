@@ -21,7 +21,8 @@ and robustness is graph-bound. Evidence levels per D11.
 | Phase 4 end (decode batch 128) | 15.0 req/s (P4 D4 EP16 b128, TPOT 43 ms, 115 tok/s/GPU) | 24.9 req/s (P3 D5 EP16 b128 rd, TPOT 18 ms, 199 tok/s/GPU) |
 | + wide-EP decode instances | **16.9 req/s** (P4 D2 x EP32 b256 rd, TPOT 37 ms, 131 tok/s/GPU) | 28.1 req/s (P4 D2 x EP32 b256 rd, TPOT 19 ms, 224 tok/s/GPU) |
 | + 16 decode requests per GPU (E0068) | no validated model (EP16 b256 infeasible in engine admission; EP32 b512 fails held-out −12.1 %) | 32.7 req/s (P4 D2 x EP32 b512 rd, TPOT 27.5 ms, 263 tok/s/GPU, prefill-bound) |
-| + prefill budget 4096 (E0071, Phase 6 finding E0070) | **17.1 req/s** (+1 %, TTFT p99 halved) | **36.4 req/s** (TPOT 32.6 ms, 287 tok/s/GPU, decode-bound) |
+| + prefill budget 4096 (E0071, Phase 6 finding E0070) | 17.1 req/s (+1 %, TTFT p99 halved) | **36.4 req/s** (TPOT 32.6 ms, 287 tok/s/GPU, decode-bound) |
+| + EP64 decode instance (E0077) | **19.7 req/s** (P4 D1 x EP64 b512 rd, +15 %, TPOT 29.0 ms, decode 310 tok/s/GPU) | — (EP64 b512 34.1, 8 per GPU; 16 per GPU fails validation) |
 
 Capacities sit on a 2^(1/64) grid (geometric bisection, `steady.capacity`):
 ~1.1 % per capacity, so a ratio is +-1.5 %. Both +12.7 % gains are exactly
@@ -54,8 +55,15 @@ Capacities sit on a 2^(1/64) grid (geometric bisection, `steady.capacity`):
   on tiny-prompt loaded runs (E0056 / E0062 alike, so EP16 b128 vs EP32
   b256 is like for like), not yet confirmed by Tier-2 at 8K contexts.
 - **Keep.** Yes: default search space.
-- **Next.** EP64 b512 (fits running; graph bound +27 % over EP32 but
-  fragile: loses at network x0.25); Tier-2 confirmation when resumed.
+- **EP64 (E0062, E0077).** Fits validated at b512 (held-out TPOT −2.7 %
+  H200, −4.8 % B300); contention grows with width (decode scale over the
+  graph bound EP32 x1.37 / x1.27 -> EP64 x1.57 / x1.41), so the graph
+  bound's +27 % shrinks to +17 % decode tok/s/GPU. H200: P4 D1 x EP64 b512
+  19.66 req/s vs 17.07 (+15 %), found by the search unaided. B300: EP64 at
+  8 per GPU loses to EP32 at 16 per GPU (34.1 vs 36.4) but halves TPOT;
+  EP64 at 16 per GPU fails held-out validation (−16.4 %). Conditional on
+  network >= x0.5 of datasheet and CUDA-graph decode (E0066).
+- **Next.** Tier-2 confirmation when resumed.
 
 ## Round 2 — heterogeneous P/D on {H200, B300} (rejected)
 
