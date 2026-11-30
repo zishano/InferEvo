@@ -65,6 +65,13 @@ Only an unbounded decode backlog reaches it (first seen at 32 req/s on
 P3 x D5 EP16 b32, already unstable at 24 req/s, capacity ~7 req/s); Tier-1
 priced these rounds silently with its decode surrogate.
 
+Launcher rejections: the Tier-2 launcher admits a deployment only if its
+shared-execution memory model (weights, KV and peak workspace) holds one
+round; `check()` covers weights and KV only. The optimizer records a
+rejected candidate as infeasible, prints the launcher's reason and never
+proposes it again (first seen: D4 x PP4 x EP4 b128, "resource admission
+blocked ... insufficient memory").
+
 ## Parallel strategies
 
 - **Prewarm** (`tier3_engine.prewarm`, engine `--price-rounds`): before a

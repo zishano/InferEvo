@@ -415,6 +415,23 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   ~1.3–1.5 % too high. README updated with the optimum, the load table and
   this caveat. Proposed to the user: tighten the decode stability check
   (decision pending: it changes the capacity metric).
+- 2026-11-30 Tier-3 (D29): round-cache engine mode (simthesizer df65263,
+  5eb8f98 `--price-rounds`), prewarm + parallel probes, 64-core cap
+  (`adapters/cores.py`). E0079 validation, E0080 cost (H200 optimum 19.23,
+  2.6 min warm). User: test H200 only from now on. E0081 confirmations:
+  optimum and ablations hold in direction, EP64 gain +9 % (Tier-1 +15 %),
+  rank dispatch +10 %, budget 4096 +5.5 %, expert chunking buys TTFT only.
+- Tier-3 H200 search (pareto, 56 evals, 96 min; ledger
+  `experiments/_optimize/20261130-160932-...-pareto-t3.jsonl`, chart
+  `experiments/_optimize/h200-pareto.png`): best P4 PP4xEP4 b4096 mc4 rd +
+  D2 x EP32 b512, 21.20 req/s. E0081 cross terms: D2 x EP32 b512 with mc8
+  21.43 req/s (164.6 tok/s/GPU, TPOT 35 ms, TTFT p99 4.4 s, prefill-bound)
+  = new H200 optimum, +11.4 % over D1 x EP64 b512 (19.23); EP64 with mc4
+  19.23. Tier-1 could never evaluate EP32 b512 on H200 (no validated decode
+  surrogate for max batch 512), so its optimum was limited by surrogate
+  coverage. Two search fixes: decode KV overflow in overloaded probes is
+  an overloaded probe; launcher-rejected candidates are skipped
+  (TIER3_DESIGN.md). Runs are reproducible (37/37 identical).
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

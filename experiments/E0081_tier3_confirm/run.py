@@ -38,6 +38,10 @@ CASES = {
     "h200-budget2048": replace(H200, prefill_budget=2048),
     "h200-no-rank-dispatch": replace(H200, prefill_dispatch="leader"),
     "h200-no-expert-chunks": replace(H200, prefill_moe_chunks=1),
+    # Tier-3 search optimum (D2 x EP32 b512, chunks 4) and the cross terms.
+    "h200-ep32-b512": decode(H200, 32, 512),
+    "h200-chunks4": replace(H200, prefill_moe_chunks=4),
+    "h200-ep32-b512-chunks4": replace(decode(H200, 32, 512), prefill_moe_chunks=4),
 }
 
 

@@ -128,9 +128,14 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 | + prefill budget 4096 | 17.1 | **36.4** |
 | + 一个 EP64 decode 实例（H200） | **19.7** | —（EP64 每卡 8 个请求时 34.1，不如 EP32 每卡 16 个） |
 
+上表是 Tier-1 的结果。H200 用 Tier-3 搜索后找到了更好的部署：**21.4 req/s**（Tier-3），见下文“Tier-3 复核与搜索”。
+
 当前最优结构：
 - **prefill**：4 个 16 GPU 实例，PP4×EP4，开启 expert chunking（8）和 rank dispatch，budget 4096。
-- **decode**：H200 为 1 个 64 GPU 实例，EP64，batch 512（需要网络带宽不低于标称值的一半，decode 用 CUDA graph）；B300 为 2 个 32 GPU 实例，EP32，batch 512。
+- **decode**：
+  - H200（Tier-3）：2 个 32 GPU 实例，EP32，batch 512。
+  - B300（Tier-1）：2 个 32 GPU 实例，EP32，batch 512。
+  - H200 原先的 Tier-1 最优解是 1 个 EP64 实例、batch 512，它要求网络带宽不低于标称值的一半，decode 用 CUDA graph。
 
 当前负载：容量是满足 SLO 的最高到达率，下表是按该到达率跑 600 s 探测的实测值（[E0078](experiments/E0078_load_at_capacity/run.py)）。
 
@@ -149,13 +154,15 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 如果再开启 FP8 线性层（需显式开启，模型质量未验证），容量还能多约 7–8 %。
 
-### Tier-3 复核（H200）
+### Tier-3 复核与搜索（H200）
 
-用 Tier-3 复核 H200 最优解，并逐项关掉单个改动做消融（[E0080](experiments/E0080_tier3_capacity/run.py)、[E0081](experiments/E0081_tier3_confirm/run.py)）。Tier-3 用 300 s 探测，稳定性直接检查 decode 槽位排队是否增长。
+先用 Tier-3 复核 Tier-1 找到的 H200 最优解，并逐项关掉单个改动做消融（[E0080](experiments/E0080_tier3_capacity/run.py)、[E0081](experiments/E0081_tier3_confirm/run.py)）。然后用 Tier-3 完整跑了一次 Pareto 搜索：56 次评估，耗时 96 分钟。Tier-3 用 300 s 探测，稳定性直接检查 decode 槽位排队是否增长；所有运行都可复现（37/37 结果一致）。
 
-| 部署 | Tier-3 (req/s) | Tier-1 (req/s) | 结论 |
+| 部署（prefill 均为 P4 × PP4×EP4，budget 4096） | Tier-3 (req/s) | Tier-1 (req/s) | 结论 |
 |---|---|---|---|
-| 最优解：D1 × EP64 b512 | **19.23** | 19.66 | decode-bound；TPOT p50 25.7 ms，TTFT p99 1.6 s |
+| **新最优解：D2 × EP32 b512，expert chunking 8 + rank dispatch** | **21.43** | 无模型 | prefill-bound；164.6 tok/s/GPU，TPOT 35 ms，TTFT p99 4.4 s；比 EP64 方案高 +11.4 % |
+| Tier-3 搜索最佳：同上，expert chunking 4 | 21.20 | 无模型 | 搜索第 51 次评估找到 |
+| 原 Tier-1 最优解：D1 × EP64 b512 | 19.23 | 19.66 | decode-bound；TPOT p50 25.7 ms，TTFT p99 1.6 s |
 | 换成 D2 × EP32 b256 | 17.64 | 17.07 | EP64 收益在 Tier-3 下为 +9.0 %（Tier-1 估计 +15.1 %） |
 | prefill budget 改回 2048 | 18.22 | 18.02 | 变成 prefill-bound；budget 4096 带来 +5.5 % |
 | 关掉 rank dispatch | 17.45 | — | 变成 prefill-bound；rank dispatch 带来 +10.2 % |
@@ -163,15 +170,30 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 Tier-1 与 Tier-3 的差异有正有负（−2..+3 %），并不只是稳定性判据的偏差造成的。
 
+**为什么 Tier-1 没找到 EP32 b512**：H200 上没有经过验证、能覆盖 max batch 512 的 EP32 decode surrogate，所以 Tier-1 根本无法评估这个部署。Tier-1 的最优解受限于 surrogate 的覆盖范围；Tier-3 直接在算子级给轮次定价，没有这个限制。
+
+Tier-3 搜索还修了两处问题：
+- 过载探测中出现 decode KV 溢出时，标记为“过载”，不再让搜索失败。
+- launcher 拒绝的候选（例如峰值 workspace 超出显存）记为不可行，之后不再提出。
+
 ### Pareto 前沿（H200）
 
 ![H200 Pareto front](experiments/_optimize/h200-pareto.png)
 
 条件：H200，128 GPU，ISL 8192 / OSL 1024，SLO 为 TTFT ≤ 5 s、TPOT ≤ 50 ms。
 - 横轴：每用户 decode 速度（1 / TPOT p50）；纵轴：每 GPU 输出吞吐。每个点都取该部署在 SLO 下的容量点。
-- 虚线：Tier-1 搜索的前沿，即 E0077 的 Pareto 搜索（`experiments/_optimize/20261130-035129-h200-...-pareto.jsonl`），56 次评估。
-- 实线：Tier-3 搜索的前沿，来自一次 9 次评估的早期搜索。完整的 56 次 Tier-3 搜索正在进行，结果会写入 `20261130-152634-h200-...-pareto-t3.jsonl`。
-- 曲线越靠右上越好。左上端是吞吐优先的部署（EP64 b512），右下端是低延迟部署。
+两次搜索的条件相同：都用 `--select pareto`，各 56 次评估。
+
+| 曲线 | 数据来源 | 前沿点数 | 吞吐最高的点 |
+|---|---|---|---|
+| 实线：Tier-3 搜索 | `experiments/_optimize/20261130-160932-h200-...-pareto-t3.jsonl` | 27 | 163.3 tok/s/GPU，28.8 tok/s/user（D2 × EP32 b512） |
+| 虚线：Tier-1 搜索（E0077） | `experiments/_optimize/20261130-035129-h200-...-pareto.jsonl` | 21 | 154.2 tok/s/GPU，33.4 tok/s/user（D1 × EP64 b512） |
+
+曲线越靠右上越好。
+- **高吞吐端**：Tier-3 前沿更高，因为它能评估 Tier-1 没有 surrogate 的 EP32 b512。
+- **中段**（50–80 tok/s/user）：Tier-3 前沿也明显高于 Tier-1。
+- **低延迟端**（80–95 tok/s/user）：Tier-1 略高。
+- **最右端**（> 100 tok/s/user）：两者基本重合。
 
 可以用 `tools/pareto_plot.py` 从 ledger 重新生成这张图。
 
@@ -189,6 +211,7 @@ Tier-1 与 Tier-3 的差异有正有负（−2..+3 %），并不只是稳定性�
 - **扩展设计空间的价值**：在相同预算和评估器下，扩展后的设计空间让最优容量提升 +9 % / +14 %，Pareto 前沿 hypervolume ×1.06（E0067）。
 - **跨硬件迁移不对称**（E0072）：每个机制在两种 GPU 上都有收益，但幅度差 2–10 倍。把 H200 的最优结构搬到 B300 会损失 22.9 %；B300 的最优结构在 H200 上无法部署。
 - **未来硬件**（E0070，ANALYTIC）：HBM 带宽是主要杠杆。带宽 ×2 时容量 ×1.58，算力 ×2 时 ×1.12，网络 ×2 时 ×1.06；最优结构的形态保持不变。
+- **评估器的覆盖范围决定了最优解的上限**：Tier-1 只能评估有 surrogate 的部署。换成 Tier-3 后，同样 56 次评估找到的 H200 最优解从 19.2 提高到 21.4 req/s（Tier-3 口径）。
 - **搜索策略**（E0076）：MAP-Elites 选择被 Pareto 选择支配，因此推荐继续使用 Pareto（`--select pareto`）。
 - **验证策略**（E0075）：按影响闭包选择回归测试，只需运行 67 个单元中的 20–35 个，就能抓住全量测试能抓到的 7/7 个故障。
 
@@ -197,7 +220,7 @@ Tier-1 与 Tier-3 的差异有正有负（−2..+3 %），并不只是稳定性�
 - 所有结果都是仿真预测，没有真实硬件数据。
 - Tier-1 已按布局对 Tier-2 做留出验证：8K/1K 下单实例误差约 1 %，Agent 长上下文场景约偏乐观 8 %。
 - Tier-2 已冻结（D29），由 Tier-3 承担详细评估。Tier-3 对照全部 28 个可复现的 Tier-2 记录做过验证（[E0079](experiments/E0079_tier3_validation/run.py)）：8K/1K 稳态下 TTFT / TPOT / 吞吐误差 ≤ 1.6 %；decode TPOT 在所有 burst 中误差 ≤ 2.3 %。Tier-3 不模拟 P/D handoff 争用，所以短 prompt burst 下 TTFT 偏乐观（−3..−42 %）；不过在 8K/1K 下这一影响约 1 %。
-- batch 128–512 的 decode surrogate 只在短 prompt 上做过负载校准；Tier-3 已覆盖 H200 最优解的复核。
+- batch 128–512 的 decode surrogate 只在短 prompt 上做过负载校准。H200 最优解已由 Tier-3 复核和搜索覆盖。
 - 按用户决定（2026-11-30），后续只测试 H200；B300 结果保留历史记录。
 - 待决事项：接入外部 LLM 作为机制提出者（需要批准）、按成本归一化的比较（缺少有来源的 GPU 价格）、batch 相关的 GEMM 效率模型（可能改变 AFD 的结论）。
 

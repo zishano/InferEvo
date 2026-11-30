@@ -185,8 +185,9 @@ def diagnose(evidence: dict | None, granularity: str = "queue") -> str:
 def evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
     try:
         return _evaluate(pb, dep, speedup)
-    except Exception as exc:                     # name the deployment in the failure
-        raise RuntimeError(f"evaluation of {dep.key} failed: {exc}") from exc
+    except Exception as exc:                     # name the deployment; keep the exception type
+        exc.add_note(f"evaluation of {dep.key}")
+        raise
 
 
 def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:

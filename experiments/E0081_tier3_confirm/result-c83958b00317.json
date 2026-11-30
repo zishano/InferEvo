@@ -21,10 +21,10 @@
   "inferevo": {
    "name": "inferevo",
    "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
-   "commit": "a1e603e4a10814acb1479563d584d0e243ff6ccb",
+   "commit": "db8461552c8090ec18629ea6ea49db32d2bcc949",
    "branch": "main",
    "dirty": true,
-   "dirty_digest": "f49e3bcd5cb761eed35cc4525985d5d7b5e53004c4b086d1c81de68e62d6d1c2"
+   "dirty_digest": "82e4b6614debf0231f7d4142bf3f619d672d02bec03563729357087e45e13c5f"
   }
  },
  "cases": {
@@ -113,6 +113,51 @@
     "tokens_per_s_gpu": 150.75636686813826,
     "bottleneck": "decode",
     "wall_s": 1242.5148880332708
+   }
+  },
+  "h200-ep32-b512": {
+   "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc8-1-rdp",
+   "tier1": {
+    "capacity_rps": null,
+    "reason": "'no decode surrogate validated for max batch 512'"
+   },
+   "tier3": {
+    "capacity_rps": 21.434680384852847,
+    "tpot_p50_ms": 35.09059825878427,
+    "ttft_p99_ms": 4386.538328822269,
+    "tokens_per_s_gpu": 164.5646921640838,
+    "bottleneck": "prefill",
+    "wall_s": 679.749222308863
+   }
+  },
+  "h200-chunks4": {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b4096-512-m32-512-mc4-1-rdp",
+   "tier1": {
+    "capacity_rps": null,
+    "reason": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'moe_chunks': 4, 'dispatch': 'ranks'}\""
+   },
+   "tier3": {
+    "capacity_rps": 19.23450770324325,
+    "tpot_p50_ms": 25.70901476453804,
+    "ttft_p99_ms": 1720.2207475894795,
+    "tokens_per_s_gpu": 150.95156162738644,
+    "bottleneck": "decode",
+    "wall_s": 730.7807306740433
+   }
+  },
+  "h200-ep32-b512-chunks4": {
+   "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc4-1-rdp",
+   "tier1": {
+    "capacity_rps": null,
+    "reason": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'moe_chunks': 4, 'dispatch': 'ranks'}\""
+   },
+   "tier3": {
+    "capacity_rps": 21.203786290555865,
+    "tpot_p50_ms": 34.51741347333545,
+    "ttft_p99_ms": 4646.014199742411,
+    "tokens_per_s_gpu": 162.7365432972968,
+    "bottleneck": "prefill",
+    "wall_s": 677.4615972992033
    }
   }
  }

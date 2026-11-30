@@ -24,6 +24,7 @@ import itertools
 import json
 import os
 import multiprocessing
+import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -85,7 +86,11 @@ if A.gpus % EP or N < 2:
 TPS = PB.tps
 evaluate = partial(search.evaluate, PB)
 UNIT = "sess/s" if A.workload == "agent" else "req/s"     # capacity unit
-legal = partial(search.legal, PB)
+REJECTED = set()          # keys the launcher refused (memory admission check() misses)
+
+
+def legal(d):
+    return d.key not in REJECTED and search.legal(PB, d)
 
 
 def layout(d):
@@ -142,8 +147,16 @@ def main():
     workers = A.parallel if not A.grid else min(64, len(todo))
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
         def batch(items):
-            for d, _ in items:
-                tier2_config(d)                      # launcher configs, serially
+            kept = []
+            for d, why in items:                     # launcher configs, serially
+                try:
+                    tier2_config(d)
+                    kept.append((d, why))
+                except subprocess.CalledProcessError as exc:   # infeasible: skip, never propose again
+                    REJECTED.add(d.key)
+                    lines = (exc.stderr or b"").decode(errors="replace").strip().splitlines()
+                    print(f"  [--] {d.key} rejected by the launcher: {lines[-1] if lines else exc}", flush=True)
+            items = kept
             for (d, why), e in zip(items, pool.map(evaluate, [d for d, _ in items])):
                 e["rationale"] = why
                 seen[d.key] = e
