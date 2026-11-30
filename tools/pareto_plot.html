@@ -1,0 +1,156 @@
+<title>H200 Pareto Front</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one wide chart card, front table beneath; single column at phone width. */
+:root {
+  --bg: #f6f7f8; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #8a8984;
+  --grid: #e6e6e3; --axis: #c9c8c3; --s1: #2a78d6; --s2: #eb6834; --dot-ring: #fcfcfb;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121212; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8e86;
+  --grid: #2a2a28; --axis: #44443f; --s1: #3987e5; --s2: #d95926; --dot-ring: #1a1a19; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121212; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8e86;
+  --grid: #2a2a28; --axis: #44443f; --s1: #3987e5; --s2: #d95926; --dot-ring: #1a1a19; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+main { max-width: 1080px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0; text-wrap: balance; }
+.sub { color: var(--ink-2); margin: 4px 0 0; max-width: 72ch; }
+.card { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 16px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { flex: none; }
+.chart { position: relative; }
+svg.plot { width: 100%; height: auto; display: block; overflow: visible; }
+.tick { fill: var(--muted); font: 11px var(--mono); }
+.axis-label { fill: var(--ink-2); font: 500 12px var(--sans); }
+.end-label { font: 500 12px var(--sans); fill: var(--ink); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .12); max-width: 300px; }
+.tip b { font-weight: 600; }
+.tip code { font: 11px var(--mono); color: var(--ink-2); word-break: break-all; }
+.tip .row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+.src { color: var(--muted); font-size: 12px; margin-top: 8px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.tables { display: grid; gap: 20px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 500; }
+td:first-child, th:first-child { text-align: left; font-family: var(--mono); font-size: 11px; }
+.empty { color: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <h1>H200 Pareto front · 128 GPUs · 8K/1K</h1>
+    <p class="sub">Each point is one deployment at its SLO capacity (TTFT ≤ 5 s, TPOT ≤ 50 ms). The line joins the deployments
+      that no other evaluation beats on both per-GPU throughput and per-user speed. Hover a point for its deployment.</p>
+  </header>
+  <section class="card">
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"><div class="tip" id="tip" hidden></div></div>
+    <div class="src"><!--SOURCES--></div>
+  </section>
+  <section class="tables" id="tables"></section>
+</main>
+
+<script>
+const DATA = /*DATA*/[];
+const COLORS = ["--s1", "--s2"], DASH = ["", "6 4"];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const fmt = (v, d = 1) => v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+
+function nice(max) { const step = Math.pow(10, Math.floor(Math.log10(max / 5)));
+  const s = [1, 2, 2.5, 5, 10].map(m => m * step).find(s => max / s <= 6); return { step: s, top: Math.ceil(max / s) * s }; }
+
+function legend() {
+  const box = document.getElementById("legend");
+  DATA.forEach((d, i) => { const s = document.createElement("span");
+    s.innerHTML = `<svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="var(${COLORS[i]})" stroke-width="2" stroke-dasharray="${DASH[i]}"/><circle cx="14" cy="5" r="4" fill="${i ? "var(--surface)" : `var(${COLORS[i]})`}" stroke="var(${COLORS[i]})" stroke-width="2"/></svg>${d.label} front (${d.front.length} of ${d.evals})`;
+    box.appendChild(s); });
+  const s = document.createElement("span");
+  s.innerHTML = `<svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="var(--muted)" opacity=".45"/></svg>other evaluations`;
+  box.appendChild(s);
+}
+
+function draw() {
+  const host = document.getElementById("chart"), tip = document.getElementById("tip");
+  host.querySelector("svg")?.remove();
+  const W = Math.max(320, host.clientWidth), H = Math.round(Math.min(560, Math.max(300, W * 0.58)));
+  const m = { l: 56, r: W < 520 ? 16 : 120, t: 12, b: 46 };
+  const all = DATA.flatMap(d => d.points);
+  if (!all.length) { host.insertAdjacentHTML("beforeend", '<p class="empty">No evaluations yet.</p>'); return; }
+  const X = nice(Math.max(...all.map(p => p.u)) * 1.04), Y = nice(Math.max(...all.map(p => p.g)) * 1.04);
+  const sx = v => m.l + v / X.top * (W - m.l - m.r), sy = v => H - m.b - v / Y.top * (H - m.t - m.b);
+  const svg = el("svg", { class: "plot", viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Pareto front: output tokens per second per GPU against tokens per second per user" });
+  host.prepend(svg);
+  for (let v = 0; v <= Y.top + 1e-9; v += Y.step) {
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), stroke: css("--grid") }, svg);
+    el("text", { x: m.l - 8, y: sy(v) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = fmt(v, 0); }
+  for (let v = 0; v <= X.top + 1e-9; v += X.step) {
+    el("line", { x1: sx(v), x2: sx(v), y1: H - m.b, y2: H - m.b + 4, stroke: css("--axis") }, svg);
+    el("text", { x: sx(v), y: H - m.b + 17, "text-anchor": "middle", class: "tick" }, svg).textContent = fmt(v, 0); }
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis") }, svg);
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", class: "axis-label" }, svg).textContent =
+    "tok/s/user  (per-user decode speed, 1 / TPOT p50)";
+  el("text", { transform: `translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)`, "text-anchor": "middle", class: "axis-label" }, svg)
+    .textContent = "tok/s/GPU  (output tokens, all 128 GPUs)";
+
+  const show = (p, d, e) => {
+    tip.innerHTML = `<b>${d.label}</b><br><code>${p.key}</code>
+      <div class="row"><span>tok/s/GPU</span><span>${fmt(p.g)}</span></div>
+      <div class="row"><span>tok/s/user</span><span>${fmt(p.u)}</span></div>
+      <div class="row"><span>capacity</span><span>${fmt(p.cap, 2)} req/s</span></div>
+      <div class="row"><span>TTFT p99 · TPOT p50</span><span>${fmt(p.ttft, 2)} s · ${fmt(p.tpot)} ms</span></div>
+      <div class="row"><span>bottleneck</span><span>${p.bound}</span></div>`;
+    tip.hidden = false;
+    const r = host.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    tip.style.left = Math.min(x + 14, r.width - tip.offsetWidth - 4) + "px";
+    tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + "px";
+  };
+  const hide = () => { tip.hidden = true; };
+
+  DATA.forEach((d, i) => { const onFront = new Set(d.front.map(p => p.key));
+    d.points.filter(p => !onFront.has(p.key)).forEach(p => {
+      const c = el("circle", { cx: sx(p.u), cy: sy(p.g), r: 3, fill: css(COLORS[i]), opacity: .28 }, svg);
+      const hit = el("circle", { cx: sx(p.u), cy: sy(p.g), r: 8, fill: "transparent" }, svg);
+      hit.addEventListener("pointermove", e => show(p, d, e)); hit.addEventListener("pointerleave", hide); }); });
+  DATA.forEach((d, i) => { const col = css(COLORS[i]);
+    if (d.front.length > 1) el("polyline", { points: d.front.map(p => `${sx(p.u)},${sy(p.g)}`).join(" "), fill: "none",
+      stroke: col, "stroke-width": 2, "stroke-dasharray": DASH[i], "stroke-linejoin": "round" }, svg);
+    d.front.forEach(p => {
+      el("circle", { cx: sx(p.u), cy: sy(p.g), r: 4.5, fill: i ? css("--surface") : col, stroke: col, "stroke-width": 2 }, svg);
+      const hit = el("circle", { cx: sx(p.u), cy: sy(p.g), r: 10, fill: "transparent" }, svg);
+      hit.addEventListener("pointermove", e => show(p, d, e)); hit.addEventListener("pointerleave", hide); });
+    if (W >= 520 && d.front.length) { const top = d.front[0];
+      el("text", { x: sx(top.u) + 10, y: sy(top.g) + (i ? 16 : -8), class: "end-label" }, svg).textContent =
+        `${d.label} · ${fmt(top.g)} tok/s/GPU`; } });
+}
+
+function tables() {
+  const box = document.getElementById("tables");
+  DATA.forEach(d => { const c = document.createElement("section"); c.className = "card";
+    c.innerHTML = `<h2>${d.label}: front points</h2>` + (d.front.length ? `<div class="scroll"><table>
+      <thead><tr><th>deployment</th><th>tok/s/GPU</th><th>tok/s/user</th><th>capacity req/s</th><th>TTFT p99 s</th><th>TPOT p50 ms</th><th>bottleneck</th></tr></thead>
+      <tbody>${[...d.front].reverse().map(p => `<tr><td>${p.key}</td><td>${fmt(p.g)}</td><td>${fmt(p.u)}</td><td>${fmt(p.cap, 2)}</td><td>${fmt(p.ttft, 2)}</td><td>${fmt(p.tpot)}</td><td>${p.bound}</td></tr>`).join("")}</tbody>
+      </table></div>` : '<p class="empty">No evaluations yet.</p>');
+    box.appendChild(c); });
+}
+
+legend(); draw(); tables();
+let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

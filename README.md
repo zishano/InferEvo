@@ -17,10 +17,13 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 | RoofLang | 唯一的底层算子性能后端：计算图、硬件图、Tensor 布局与放置、计算/访存/通信成本、显存可行性 —— 决定**如何映射到硬件、耗时多少** |
 | InferEvo（本仓库） | 研究层：控制器、机制管理、冻结评估器、独立验证、稠密反馈、知识库 —— 决定**分析什么、改什么、下一步探索什么** |
 
-两级成本粒度：
+三级成本粒度：
 
-- **Tier-2**：RoofLang 细粒度计算图 + Simthesizer DES，准确但慢（128 GPU 上约 1 天 / 1200 请求）。
-- **Tier-1**：由 Tier-2 拟合并经过留出集验证的 surrogate（误差通常 1–2 %，单次查询微秒级），供 Agent 大规模搜索使用。
+| 级别 | 做法 | 精度 / 代价 | 用途 |
+|---|---|---|---|
+| **Tier-2** | RoofLang 细粒度计算图 + Simthesizer 全局 DES，每轮执行所有算子 | 最细，但很慢：128 GPU 上约 1 天 / 1200 请求，EP64 b512 每轮约 30 s。**已冻结**，不再新跑（D29） | 历史参考基准 |
+| **Tier-3** | 系统层同 Tier-1；每种不同的轮次在算子级单独仿真一次，按轮次特征缓存，之后复用（[设计](docs/TIER3_DESIGN.md)） | 与 Tier-2 记录相比，8K/1K 稳态误差 ≤ 1.6 %；128 GPU 一次容量评估冷启动约 12 min，缓存命中约 2.6 min | 详细评估、确认最优解 |
+| **Tier-1** | 由 Tier-2 拟合、经过留出集验证的线性 surrogate | 误差通常 1–2 %，单次查询约 3 µs | Agent 大规模搜索 |
 
 每个结果都记录 `source_identity()` 与 `cost_model_version()`，并标注证据等级（见 `docs/DECISIONS.md` D11）。所有性能结论都是仿真预测（SIMULATED），**没有真实硬件验证**。
 
@@ -28,12 +31,12 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 | 目录 | 内容 |
 |---|---|
-| `adapters/` | 引擎接入：引擎位置与源码身份、bridge 导入、成本模型、Tier-1 surrogate、拓扑合法性检查、工作负载、稳态容量 |
+| `adapters/` | 引擎接入：引擎位置与源码身份、bridge 导入、成本模型、Tier-1 surrogate、Tier-3 引擎与缓存、拓扑合法性检查、工作负载、稳态容量、全机进程数上限（`cores.py`） |
 | `agent/` | 研究控制器（状态机 + ledger）、搜索策略、LLM policy |
 | `mechanisms/` | 机制规格（`specs/`）、组件清单与影响分析、候选隔离（worktree）、生命周期记录（`lineage.jsonl`、`receipts/`） |
 | `validation/` | 独立验证：带来源的硬件参数、模型一致性、数学参考实现、round bound、容量、校准 |
-| `experiments/` | `EXXXX_*/run.py` 及按版本保存的结果（E0001–E0070） |
-| `tools/` | 命令行入口 `optimize.py`、`simulate.py` |
+| `experiments/` | `EXXXX_*/run.py` 及按版本保存的结果（E0001–E0081）；`_optimize/` 存放搜索 ledger，`_tier3_cache/` 存放 Tier-3 轮次缓存 |
+| `tools/` | 命令行入口 `optimize.py`、`simulate.py`；`ledger_view.py`（查看搜索 ledger）、`pareto_plot.py`（画 Pareto 前沿） |
 | `tests/` | InferEvo 单元测试 |
 | `docs/` | 架构、决策记录、进度、各阶段报告、成本模型变更记录（`docs/changes/`） |
 | `engines/` | 运行时引擎 worktree（**不在仓库中**，见下文） |
@@ -67,6 +70,13 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 ```
 
 输出最优配置、tok/s/GPU 与 tok/s/user 的 Pareto 集合、搜索 ledger（存放在 `experiments/_optimize/`），以及一条可复现的 `./simulate.sh` 命令。
+
+查看 ledger、画 Pareto 前沿：
+
+```bash
+./ie.sh tools/ledger_view.py experiments/_optimize/<ledger>.jsonl --sort cap
+./ie.sh tools/pareto_plot.py out.png "Tier-3 search=<ledger1>" "Tier-1 search=<ledger2>"   # 输出 .html 则为交互页面
+```
 
 ### 单次仿真（手动接口）
 
@@ -139,6 +149,32 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 如果再开启 FP8 线性层（需显式开启，模型质量未验证），容量还能多约 7–8 %。
 
+### Tier-3 复核（H200）
+
+用 Tier-3 复核 H200 最优解，并逐项关掉单个改动做消融（[E0080](experiments/E0080_tier3_capacity/run.py)、[E0081](experiments/E0081_tier3_confirm/run.py)）。Tier-3 用 300 s 探测，稳定性直接检查 decode 槽位排队是否增长。
+
+| 部署 | Tier-3 (req/s) | Tier-1 (req/s) | 结论 |
+|---|---|---|---|
+| 最优解：D1 × EP64 b512 | **19.23** | 19.66 | decode-bound；TPOT p50 25.7 ms，TTFT p99 1.6 s |
+| 换成 D2 × EP32 b256 | 17.64 | 17.07 | EP64 收益在 Tier-3 下为 +9.0 %（Tier-1 估计 +15.1 %） |
+| prefill budget 改回 2048 | 18.22 | 18.02 | 变成 prefill-bound；budget 4096 带来 +5.5 % |
+| 关掉 rank dispatch | 17.45 | — | 变成 prefill-bound；rank dispatch 带来 +10.2 % |
+| 关掉 expert chunking | 19.23 | — | 容量不变，但 TTFT p99 从 1.6 s 涨到 3.0 s：它现在改善的是延迟，不是容量 |
+
+Tier-1 与 Tier-3 的差异有正有负（−2..+3 %），并不只是稳定性判据的偏差造成的。
+
+### Pareto 前沿（H200）
+
+![H200 Pareto front](experiments/_optimize/h200-pareto.png)
+
+条件：H200，128 GPU，ISL 8192 / OSL 1024，SLO 为 TTFT ≤ 5 s、TPOT ≤ 50 ms。
+- 横轴：每用户 decode 速度（1 / TPOT p50）；纵轴：每 GPU 输出吞吐。每个点都取该部署在 SLO 下的容量点。
+- 虚线：Tier-1 搜索的前沿，即 E0077 的 Pareto 搜索（`experiments/_optimize/20261130-035129-h200-...-pareto.jsonl`），56 次评估。
+- 实线：Tier-3 搜索的前沿，来自一次 9 次评估的早期搜索。完整的 56 次 Tier-3 搜索正在进行，结果会写入 `20261130-152634-h200-...-pareto-t3.jsonl`。
+- 曲线越靠右上越好。左上端是吞吐优先的部署（EP64 b512），右下端是低延迟部署。
+
+可以用 `tools/pareto_plot.py` 从 ledger 重新生成这张图。
+
 ### 已晋升（PROMOTED）的机制
 
 | 机制 | 说明 |
@@ -160,8 +196,10 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 - 所有结果都是仿真预测，没有真实硬件数据。
 - Tier-1 已按布局对 Tier-2 做留出验证：8K/1K 下单实例误差约 1 %，Agent 长上下文场景约偏乐观 8 %。
-- 128 GPU 规模的 Tier-2 复核按用户决定暂缓（约 1 天 / 1200 请求）。batch 128–512 的 decode surrogate 只在短 prompt 上做过负载校准。
-- 待决事项：最终最优解的 Tier-2 复核、接入外部 LLM 作为机制提出者（需要批准）、按成本归一化的比较（缺少有来源的 GPU 价格）、batch 相关的 GEMM 效率模型（可能改变 AFD 的结论）。
+- Tier-2 已冻结（D29），由 Tier-3 承担详细评估。Tier-3 对照全部 28 个可复现的 Tier-2 记录做过验证（[E0079](experiments/E0079_tier3_validation/run.py)）：8K/1K 稳态下 TTFT / TPOT / 吞吐误差 ≤ 1.6 %；decode TPOT 在所有 burst 中误差 ≤ 2.3 %。Tier-3 不模拟 P/D handoff 争用，所以短 prompt burst 下 TTFT 偏乐观（−3..−42 %）；不过在 8K/1K 下这一影响约 1 %。
+- batch 128–512 的 decode surrogate 只在短 prompt 上做过负载校准；Tier-3 已覆盖 H200 最优解的复核。
+- 按用户决定（2026-11-30），后续只测试 H200；B300 结果保留历史记录。
+- 待决事项：接入外部 LLM 作为机制提出者（需要批准）、按成本归一化的比较（缺少有来源的 GPU 价格）、batch 相关的 GEMM 效率模型（可能改变 AFD 的结论）。
 
 详细状态见 [`docs/PROGRESS.md`](docs/PROGRESS.md)，路线图见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
 
@@ -169,6 +207,7 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 - [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md)：最终报告（交付物、各阶段结果、对照实验、可信度）
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：分层结构、职责归属、执行契约
+- [`docs/TIER3_DESIGN.md`](docs/TIER3_DESIGN.md)：Tier-3 设计（轮次缓存、并行预热与探测、验证与代价）
 - [`docs/COMPONENT_DESIGN.md`](docs/COMPONENT_DESIGN.md)：组件设计
 - [`docs/DECISIONS.md`](docs/DECISIONS.md)：设计决策及证据（D1…）
 - [`docs/MECHANISM_CATALOG.md`](docs/MECHANISM_CATALOG.md)：机制目录

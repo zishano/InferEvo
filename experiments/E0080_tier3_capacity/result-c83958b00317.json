@@ -1,0 +1,47 @@
+{
+ "experiment": "E0080",
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "a1e603e4a10814acb1479563d584d0e243ff6ccb",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "bf5015f4a7a2cb824c028691d03f79f1603849ccc280c353654ef591dddc311e"
+  }
+ },
+ "runs": [
+  {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b4096-512-m32-512-mc8-1-rdp",
+   "prewarm_s": 0.8093086630105972,
+   "keys_priced": 0,
+   "capacity_search_s": 154.90943514509127,
+   "probes": 15,
+   "capacity_rps": 19.23450770324325,
+   "tpot_p50_ms": 25.71620960210738,
+   "ttft_p99_ms": 1604.5625155420353,
+   "decode_slot_wait_s": {
+    "first_third": 0.056161300751228126,
+    "last_third": 0.11788904979370662
+   },
+   "tokens_per_s_gpu": 150.94467924305937
+  }
+ ]
+}

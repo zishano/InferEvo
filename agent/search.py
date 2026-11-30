@@ -29,6 +29,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from adapters import tier1, steady, tier1_engine as te, workloads
+from adapters.tier3_engine import prewarm, tier3_config
 from adapters.topologies import DISPATCH, LINEAR, MOE_CHUNKS, Deployment, check, tier2_config
 from agent.controller import models_for
 
@@ -67,6 +68,9 @@ class Problem:
     # Decode instance layouts the search may move to: DECODE_LAYOUTS (wide EP,
     # Phase 5) or LAYOUTS (16-GPU instances only, the fixed-space control).
     decode_layouts: tuple = DECODE_LAYOUTS
+    # Evaluator: 1 = fitted surrogates; 3 = cached operator-level round
+    # timelines with the direct decode-slot stability test (D29).
+    tier: int = 1
 
     @property
     def slo(self):
@@ -102,8 +106,16 @@ def _models(dep, speedup):
     return models
 
 
+DECODE_RECOMPUTE = "Kimi Decode requires one query token per request"
+
+
 def run(pb: Problem, dep: Deployment, rate: float, speedup=None) -> dict:
-    cfg = te.tier1_config(tier2_config(dep), _models(dep, speedup), retention=dep.kv_retention)
+    if pb.tier == 3:
+        if speedup:
+            raise ValueError("Tier-3 prices rounds from the cost model; counterfactual speedups are Tier-1 only")
+        cfg = tier3_config(tier2_config(dep), retention=dep.kv_retention)
+    else:
+        cfg = te.tier1_config(tier2_config(dep), _models(dep, speedup), retention=dep.kv_retention)
     with tempfile.TemporaryDirectory(prefix="opt-") as tmp:
         tmp = Path(tmp)
         if pb.workload == "agent":
@@ -114,9 +126,21 @@ def run(pb: Problem, dep: Deployment, rate: float, speedup=None) -> dict:
             rows = workloads.fixed(max(pb.requests, round(rate * pb.duration)), rate, pb.isl, pb.osl, seed=1)
         te.write_config(cfg, tmp / "c.toml")
         wl = workloads.write(rows, tmp / "w.jsonl")
-        te.run(tmp / "c.toml", wl, tmp / "r.jsonl")
+        try:
+            te.run(tmp / "c.toml", wl, tmp / "r.jsonl")
+        except RuntimeError as exc:
+            if pb.tier != 3 or DECODE_RECOMPUTE not in str(exc):
+                raise
+            # The decode backlog outgrew KV memory: waiting requests were
+            # preempted and must recompute their context on the decode
+            # instance, which the Kimi decode graph cannot price. Only an
+            # unbounded decode backlog gets here, so the probe is overloaded.
+            return {"offered_rate": rate, "stable": False, "slo_attainment": 0.0, "queue": "decode",
+                    "ttft_violation": 0.0, "tpot_violation": 1.0, "decode_growth": None, "queue_growth": None,
+                    "decode_kv_overflow": True}
         return steady.metrics(tmp / "r.jsonl", dep.gpus, pb.slo, sides=(
-            dep.prefill_instances * dep.width("prefill"), dep.decode_instances * dep.width("decode")))
+            dep.prefill_instances * dep.width("prefill"), dep.decode_instances * dep.width("decode")),
+            direct=pb.tier == 3)
 
 
 def representative_round(pb: Problem, d: Deployment, side: str):
@@ -159,8 +183,22 @@ def diagnose(evidence: dict | None, granularity: str = "queue") -> str:
 
 
 def evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
+    try:
+        return _evaluate(pb, dep, speedup)
+    except Exception as exc:                     # name the deployment in the failure
+        raise RuntimeError(f"evaluation of {dep.key} failed: {exc}") from exc
+
+
+def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
     t0 = time.perf_counter()
-    cap = steady.capacity(lambda r: run(pb, dep, r, speedup), 0.25, 1.0, steps=6)
+    if pb.tier == 3:
+        # Parallel strategies (D29): price the run's round keys in parallel
+        # first, then probe several rates at once.
+        if pb.workload == "fixed":
+            prewarm(tier3_config(tier2_config(dep), retention=dep.kv_retention), pb.isl, pb.osl)
+        cap = steady.capacity_parallel(lambda r: run(pb, dep, r, speedup), 0.25, 1.0, steps=6)
+    else:
+        cap = steady.capacity(lambda r: run(pb, dep, r, speedup), 0.25, 1.0, steps=6)
     fails = [m for r, m in cap["probes"].items() if not steady.meets(m) and float(r) > cap["rate"]]
     above = min(fails, key=lambda m: m["offered_rate"]) if fails else None
     evidence = None if above is None else {
@@ -186,6 +224,8 @@ def legal(pb: Problem, dep: Deployment) -> bool:
     simulate.sh) and Tier-1 surrogates cover."""
     if check(dep, pb.context):
         return False
+    if pb.tier == 3:                 # prices rounds from the cost model, needs no surrogate
+        return True
     try:
         models_for(dep)
     except KeyError:

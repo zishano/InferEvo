@@ -1,0 +1,119 @@
+{
+ "experiment": "E0081",
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "a1e603e4a10814acb1479563d584d0e243ff6ccb",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "f49e3bcd5cb761eed35cc4525985d5d7b5e53004c4b086d1c81de68e62d6d1c2"
+  }
+ },
+ "cases": {
+  "h200-optimum": {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b4096-512-m32-512-mc8-1-rdp",
+   "tier1": {
+    "capacity_rps": 19.655688577709917,
+    "tpot_p50_ms": 28.99583391715391,
+    "ttft_p99_ms": 1572.0107107913464,
+    "tokens_per_s_gpu": 154.7587643877786,
+    "bottleneck": "decode",
+    "wall_s": 1717.2115590809844
+   },
+   "tier3": {
+    "capacity_rps": 19.23450770324325,
+    "tpot_p50_ms": 25.71620960210738,
+    "ttft_p99_ms": 1604.5625155420353,
+    "tokens_per_s_gpu": 150.94467924305937,
+    "bottleneck": "decode",
+    "wall_s": 425.34185121487826
+   }
+  },
+  "h200-ep32-b256": {
+   "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b4096-256-m32-256-mc8-1-rdp",
+   "tier1": {
+    "capacity_rps": 17.074246410829176,
+    "tpot_p50_ms": 36.543683507827666,
+    "ttft_p99_ms": 1134.2231127989635,
+    "tokens_per_s_gpu": 132.61351430990723,
+    "bottleneck": "decode",
+    "wall_s": 1201.5164531101473
+   },
+   "tier3": {
+    "capacity_rps": 17.638121332925454,
+    "tpot_p50_ms": 27.44669049918887,
+    "ttft_p99_ms": 1292.457641424221,
+    "tokens_per_s_gpu": 138.38321266882056,
+    "bottleneck": "decode",
+    "wall_s": 602.0221646116115
+   }
+  },
+  "h200-budget2048": {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b2048-512-m32-512-mc8-1-rdp",
+   "tier1": {
+    "capacity_rps": 18.02434589773187,
+    "tpot_p50_ms": 25.094562063903997,
+    "ttft_p99_ms": 5903.081815645578,
+    "tokens_per_s_gpu": 143.09291613815546,
+    "bottleneck": "prefill",
+    "wall_s": 911.9638938498683
+   },
+   "tier3": {
+    "capacity_rps": 18.220618156107065,
+    "tpot_p50_ms": 23.455010164035777,
+    "ttft_p99_ms": 4632.443355848352,
+    "tokens_per_s_gpu": 142.28312137935026,
+    "bottleneck": "prefill",
+    "wall_s": 552.9991389042698
+   }
+  },
+  "h200-no-rank-dispatch": {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b4096-512-m32-512-mc8-1",
+   "tier1": {
+    "capacity_rps": null,
+    "reason": "'prefill surrogate not validated for budget 4096'"
+   },
+   "tier3": {
+    "capacity_rps": 17.448123722644123,
+    "tpot_p50_ms": 22.194220466940482,
+    "ttft_p99_ms": 4450.910713511035,
+    "tokens_per_s_gpu": 136.62715657451787,
+    "bottleneck": "prefill",
+    "wall_s": 569.6473284377716
+   }
+  },
+  "h200-no-expert-chunks": {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b4096-512-m32-512-rdp",
+   "tier1": {
+    "capacity_rps": null,
+    "reason": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'dispatch': 'ranks'}\""
+   },
+   "tier3": {
+    "capacity_rps": 19.23450770324325,
+    "tpot_p50_ms": 25.493101092802878,
+    "ttft_p99_ms": 2965.5095926091517,
+    "tokens_per_s_gpu": 150.75636686813826,
+    "bottleneck": "decode",
+    "wall_s": 1242.5148880332708
+   }
+  }
+ }
+}

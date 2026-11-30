@@ -35,10 +35,12 @@ def _scalar_model(model: dict) -> dict:
     return model
 
 
-def tier1_config(tier2: dict, models: dict[str, Tier1Model], retention: bool = False) -> dict:
-    """models: {"p": prefill model, "d": decode model}. `retention`
-    (M-KVRETAIN): prefill schedulers cache stream prefixes with KDA state
-    snapshots every KDA chunk, and P/D routes a stream to one prefill instance."""
+def convert(tier2: dict, runner, retention: bool = False) -> dict:
+    """The legacy (non-shared) execution of a Tier-2 config, shared by
+    Tier-1 and Tier-3: `runner(stage, rooflang_runner, pp, stage_fractions)`
+    returns each instance's new runner. `retention` (M-KVRETAIN): prefill
+    schedulers cache stream prefixes with KDA state snapshots every KDA
+    chunk, and P/D routes a stream to one prefill instance."""
     cfg = copy.deepcopy(tier2)
     system = cfg["system"]
     system["shared_execution"] = False
@@ -53,26 +55,14 @@ def tier1_config(tier2: dict, models: dict[str, Tier1Model], retention: bool = F
     from rooflang_bridge.kimi_k3_shared import layer_stages
     for side, stage in (("prefill_instances", "p"), ("decode_instances", "d")):
         for leaf in system[side]:
-            runner = leaf["model_runner"]
-            m = models[stage]
-            pp = runner.get("pp", 1)
-            if (m.key["tp"], m.key["ep"], m.key.get("pp", 1)) != (runner["tp"], runner["ep"], pp):
-                raise ValueError(f"{stage} surrogate layout {m.key} != runner TP/EP/PP")
-            lowering = runner.get("lowering")
-            used = {k: v for k, v in lowering.items() if k != "kind"} if isinstance(lowering, dict) else {}
-            if fitted_options(m.key) != used:
-                raise ValueError(f"{stage} surrogate fitted with lowering options {fitted_options(m.key)}, runner uses {used}")
+            pp = leaf["model_runner"].get("pp", 1)
             stages = layer_stages(pp)
-            leaf["model_runner"] = {
-                "kind": "step_model", "tp": runner["tp"], "ep": runner["ep"],
-                "groups": m.key["groups"], "coefficients": list(m.coef),
-                **({"instance_id": runner["instance_id"]} if "instance_id" in runner else {}),
-                **({"stage_fractions": [stages.count(s) / len(stages) for s in range(pp)]} if pp > 1 else {}),
-            }
+            leaf["model_runner"] = runner(stage, leaf["model_runner"], pp,
+                                          [stages.count(s) / len(stages) for s in range(pp)])
             leaf["model"] = _scalar_model(leaf["model"])
             # The legacy scheduler treats batch/token limits as per-rank and
             # multiplies them by EP; shared Kimi applies them per instance.
-            sched, ep = leaf["scheduler"], runner["ep"]
+            sched, ep = leaf["scheduler"], leaf["model_runner"]["ep"]
             if retention and side == "prefill_instances":
                 sched["enable_prefix_caching"] = True
                 sched["state_checkpoint_tokens"] = 64       # KDA chunk: state materialized there
@@ -83,6 +73,25 @@ def tier1_config(tier2: dict, models: dict[str, Tier1Model], retention: bool = F
                 for key in keys:
                     sched[key] //= ep
     return cfg
+
+
+def tier1_config(tier2: dict, models: dict[str, Tier1Model], retention: bool = False) -> dict:
+    """models: {"p": prefill model, "d": decode model}."""
+    def runner(stage, rooflang, pp, fractions):
+        m = models[stage]
+        if (m.key["tp"], m.key["ep"], m.key.get("pp", 1)) != (rooflang["tp"], rooflang["ep"], pp):
+            raise ValueError(f"{stage} surrogate layout {m.key} != runner TP/EP/PP")
+        lowering = rooflang.get("lowering")
+        used = {k: v for k, v in lowering.items() if k != "kind"} if isinstance(lowering, dict) else {}
+        if fitted_options(m.key) != used:
+            raise ValueError(f"{stage} surrogate fitted with lowering options {fitted_options(m.key)}, runner uses {used}")
+        return {
+            "kind": "step_model", "tp": rooflang["tp"], "ep": rooflang["ep"],
+            "groups": m.key["groups"], "coefficients": list(m.coef),
+            **({"instance_id": rooflang["instance_id"]} if "instance_id" in rooflang else {}),
+            **({"stage_fractions": fractions} if pp > 1 else {}),
+        }
+    return convert(tier2, runner, retention)
 
 
 def fitted_options(key: dict) -> dict:
@@ -102,9 +111,13 @@ def run(config: Path, workload: Path, output: Path, trace: Path | None = None) -
     subprocess.run(["cargo", "build", "--release", "--locked", "-q"], cwd=SIMTHESIZER,
                    check=True, capture_output=True)
     extra = ["--output-graph-trace", str(trace)] if trace else []
-    return subprocess.run([str(binary), "--config", str(config), "--workload", str(workload),
-                           "--output-jsonl", str(output), *extra], check=True,
-                          capture_output=True, text=True)
+    from adapters.cores import core
+    with core():                                   # machine-wide core cap
+        done = subprocess.run([str(binary), "--config", str(config), "--workload", str(workload),
+                               "--output-jsonl", str(output), *extra], capture_output=True, text=True)
+    if done.returncode:                            # keep the engine's own message
+        raise RuntimeError(f"simthesizer exit {done.returncode} ({config}):\n{done.stderr[-4000:]}")
+    return done
 
 
 def load(path: Path) -> dict:

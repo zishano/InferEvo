@@ -66,6 +66,9 @@ def args_():
                         "tok/s/user bin)")
     a.add_argument("--decode-width", default="wide", choices=["wide", "fixed"],
                    help="wide: decode instances of 16/32/64 GPUs (default); fixed: 16 only (control)")
+    a.add_argument("--tier", type=int, default=1, choices=[1, 3],
+                   help="evaluator: 1 = fitted surrogates (default); 3 = cached operator-level round timelines "
+                        "with the direct decode-slot stability test (D29)")
     a.add_argument("--ledger", type=Path, default=None, help="JSONL ledger (default experiments/_optimize/)")
     return a.parse_args()
 
@@ -74,7 +77,7 @@ A = args_()
 os.environ.setdefault("INFEREVO_FITS_BEFORE", repr(time.time()))   # freeze the surrogate set (controller._frozen)
 PB = search.Problem(hardware=A.hardware, gpus=A.gpus, isl=A.isl, osl=A.osl, ttft_s=A.ttft_slo,
                     tpot_s=A.tpot_slo, requests=A.requests, duration=A.duration, allow_precision=A.allow_fp8,
-                    workload=A.workload, turns=A.turns,
+                    workload=A.workload, turns=A.turns, tier=A.tier,
                     decode_layouts=search.DECODE_LAYOUTS if A.decode_width == "wide" else search.LAYOUTS)
 N = PB.instances
 if A.gpus % EP or N < 2:
@@ -120,11 +123,11 @@ def main():
     shape = f"agent{A.turns}" if A.workload == "agent" else f"isl{A.isl}-osl{A.osl}"
     ledger = A.ledger or new_ledger(time.strftime(
         f"%Y%m%d-%H%M%S-{A.hardware}-{A.gpus}gpu-{shape}" + ("-fp8" if A.allow_fp8 else "")
-        + ("-d16" if A.decode_width == "fixed" else "") + ("-" + A.select if A.select != "capacity" else "")))
+        + ("-d16" if A.decode_width == "fixed" else "") + ("-" + A.select if A.select != "capacity" else "") + ("-t3" if A.tier == 3 else "")))
     start = Deployment(hardware=A.hardware, prefill_instances=N // 2, decode_instances=N - N // 2, prefill_budget=512)
     print(f"{A.gpus} x {A.hardware.upper()} ({N} instances x {EP} GPUs), "
           + (f"agent sessions x {A.turns} turns, " if A.workload == "agent" else f"ISL {A.isl} OSL {A.osl}, ")
-          + f"SLO TTFT<={A.ttft_slo}s TPOT<={A.tpot_slo*1e3:.0f}ms; score = SLO capacity (Tier-1, {UNIT})")
+          + f"SLO TTFT<={A.ttft_slo}s TPOT<={A.tpot_slo*1e3:.0f}ms; score = SLO capacity (Tier-{A.tier}, {UNIT})")
     if not legal(start):
         raise SystemExit("no legal start deployment:\n  " + "\n  ".join(check(start, PB.context)))
     seen, tie = {}, itertools.count()
@@ -146,9 +149,10 @@ def main():
                 seen[d.key] = e
                 with ledger.open("a") as f:
                     f.write(json.dumps(e) + "\n")
-                print(("  [%2d] %-46s %6.3f " + UNIT + "  %5.1f tok/s/GPU  %6.1f tok/s/user  bottleneck=%-7s | %s") % (
-                    len(seen), d.key, e["capacity_rps"], e["tokens_per_s_gpu"], e["tokens_per_s_user"],
-                    e["bottleneck"], why), flush=True)
+                print(("  [%2d] %-46s %6.3f " + UNIT + "  %8.0f tok/s  %5.1f tok/s/GPU  %6.1f tok/s/user  "
+                       "bottleneck=%-7s | %s") % (
+                    len(seen), d.key, e["capacity_rps"], e["tokens_per_s_gpu"] * d.gpus, e["tokens_per_s_gpu"],
+                    e["tokens_per_s_user"], e["bottleneck"], why), flush=True)
                 yield d, e
         if A.grid:
             list(batch(todo))

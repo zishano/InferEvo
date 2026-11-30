@@ -302,3 +302,34 @@ which build the Tier-1 models rather than confirm results. Claims resting on
 unconfirmed surrogates carry that caveat: b128 / b256 decode surrogates are
 load-calibrated on tiny prompts only (E0056, E0062; context dependence from
 graph-bound anchors to 48k).
+
+## D29 Tier-3 (cached round timelines); Tier-2 frozen (ACCEPTED, user 2026-11-30)
+User decision ("将这种方式更改为Tier-3，Tier-2本身不变，后面把Tier-2方式暂时冻结"):
+a new tier between Tier-1 and Tier-2.
+1. Engine: each round's timeline is simulated once at operator level (the
+   round graph alone) and cached by round features; later rounds with the
+   same key reuse it instead of executing every operator in the global DES.
+2. Worker: parametric round graphs — the engine keeps a round's structure
+   and the worker sends only what changes between rounds.
+3. Probes: stability by a direct test of decode-slot queue growth (E0078)
+   instead of the decode-time median, so probes can be shorter.
+Tier-2 stays as it is and is frozen: no new Tier-2 runs. Tier-3 takes its
+place as the detailed reference and is validated against recorded Tier-2
+results (no new Tier-2 runs). Tier-3 approximates Tier-2 (cross-round
+contention and key quantization are not represented): its results are
+labelled Tier-3 with their measured error against Tier-2.
+Evidence for the change: an EP64 b512 Tier-2 round costs ~30 s (operator
+graph ~700k nodes, ~400k events, each re-solving global fair shares; Python
+re-exports the whole graph each round); a 512-GPU 8K/1K 600 s probe would
+take months.
+Amendment (2026-11-30, user: "增加并行策略，这里两个都加上"): Tier-3 runs two
+parallel strategies - prewarm of a layout's round keys in 24 processes and
+3 capacity probes at a time - and 300 s probes with the direct stability
+test. Validation (E0079): within 1.6 % of Tier-2 on the steady 8K/1K case
+and in decode TPOT; P/D handoff contention is not represented (bursts,
+short outputs on H200). Cost (E0080): one 128-GPU capacity evaluation 12 min
+on an empty cache, 2.6 min warm (Tier-2: days).
+Amendment (2026-11-30, user: "后面不测试B300，只测试H200，两个是差不多的"):
+from here on only H200 is tested; B300 results stay as recorded. E0081's
+B300 cases were stopped before they finished.
+

@@ -50,11 +50,23 @@ def _q(v, p):
     return v[min(len(v) - 1, int(p * len(v)))] if v else None
 
 
+def slot_wait(c: dict) -> float | None:
+    """Wait for a decode slot after the first token: the first inter-token
+    gap minus the call's median later gap (None below 4 tokens)."""
+    if len(c["emit"]) < 4:
+        return None
+    later = sorted(b - a for a, b in zip(c["emit"][1:], c["emit"][2:]))
+    return max(0.0, c["emit"][1] - c["emit"][0] - later[len(later) // 2])
+
+
 def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: float = 0.1,
-            sides: tuple[int, int] | None = None) -> dict:
+            sides: tuple[int, int] | None = None, direct: bool = False) -> dict:
     """`sides` = (prefill GPUs, decode GPUs) adds per-side throughput: prefill =
     input tokens whose prefill (first token) completes in the window, decode =
-    output tokens emitted in the window, each per GPU of its own side."""
+    output tokens emitted in the window, each per GPU of its own side.
+    `direct` (Tier-3, D29): a decode-slot queue is also detected directly — the
+    mean wait for a decode slot grows from the window's first to its last
+    third by more than 0.25 s and at least doubles (E0078)."""
     cs = calls(result_jsonl)
     arrivals = sorted(c["arrival"] for c in cs)
     w0, w1 = _q(arrivals, warm), _q(arrivals, 1 - cool)
@@ -77,8 +89,13 @@ def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: f
         if w0 <= c["session_arrival"] <= w1:
             ends[c["request"]] = max(ends.get(c["request"], 0.0), c["emit"][-1] - c["session_arrival"])
     jct = sorted(ends.values())
+    first_wait = last_wait = None
+    if direct:
+        waits = [[w for w in map(slot_wait, part) if w is not None] for part in (win[:third], win[-third:])]
+        first_wait, last_wait = (statistics.fmean(w) if w else 0.0 for w in waits)
+    slot_queue = direct and last_wait - first_wait > max(0.25, first_wait)
     queue = ("invalid" if zero > 0.01 else "prefill" if prefill_queue
-             else "decode" if decode_growth > 1.25 else None)
+             else "decode" if decode_growth > 1.25 or slot_queue else None)
     return {"window_s": span, "window_calls": len(win), "offered_rate": (len(win) - 1) / span,
             "slo": slo, "slo_attainment": sum(ok) / len(ok),
             # which SLO fails (diagnosis: TTFT -> prefill side, TPOT -> decode side)
@@ -95,6 +112,7 @@ def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: f
             "tokens_per_s_user": {"p50": 1 / _q([c["tpot"] for c in win if c["tpot"] > 0], .5),
                                   "p10": 1 / _q([c["tpot"] for c in win if c["tpot"] > 0], .9)},
             "queue_growth": late / early if early else None, "decode_growth": decode_growth,
+            "decode_slot_wait_s": {"first_third": first_wait, "last_third": last_wait},
             "zero_gap_fraction": zero,
             "jct_s": {"p50": _q(jct, .5), "p99": _q(jct, .99), "sessions": len(jct)},
             "queue": queue, "stable": queue is None}
@@ -120,4 +138,57 @@ def capacity(run, lo: float, hi: float, target: float = 0.9, steps: int = 7) -> 
     for _ in range(steps):
         mid = (lo * hi) ** 0.5
         lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+    return {"rate": lo, "at_rate": seen[lo], "probes": {f"{k:.4g}": v for k, v in seen.items()}}
+
+
+def capacity_parallel(run, lo: float, hi: float, target: float = 0.9, steps: int = 6, width: int = 3) -> dict:
+    """`capacity` with `width` probes at a time (threads; each probe is an
+    engine subprocess). Bracketing tries hi, 2 hi, ... (or lo, lo / 2, ...)
+    `width` at a time; refinement splits the log-interval into width + 1
+    parts per round. With width + 1 a power of two dividing 2**steps it
+    lands on the same grid as `capacity`'s bisection, so a rate-monotone
+    SLO test gives the same rate in about steps / log2(width + 1) rounds."""
+    from concurrent.futures import ThreadPoolExecutor
+    import math
+    seen = {}
+    with ThreadPoolExecutor(width) as pool:
+        def probe(rates):
+            rates = [r for r in rates if r not in seen]
+            for r, m in zip(rates, pool.map(run, rates)):
+                seen[r] = m
+        # Bracket: hi meets -> push up; lo fails -> push down (as capacity).
+        while True:
+            probe([hi * 2 ** k for k in range(width)])
+            ups = [hi * 2 ** k for k in range(width)]
+            bad = next((r for r in ups if not meets(seen[r], target)), None)
+            if bad is not None or ups[-1] >= lo * 1e4:
+                if bad is None:
+                    lo, hi = ups[-1], ups[-1] * 2
+                    break
+                good = [r for r in ups if r < bad]
+                lo, hi = (good[-1] if good else lo), bad
+                break
+            lo, hi = ups[-1], ups[-1] * 2
+        while lo > 1e-4:
+            downs = [lo / 2 ** k for k in range(width)]
+            probe(downs)
+            ok = next((r for r in downs if meets(seen[r], target)), None)
+            if ok is not None:
+                fails = [r for r in downs if r > ok]
+                lo, hi = ok, (fails[-1] if fails else hi)
+                break
+            hi, lo = downs[-1], downs[-1] / 2
+        if lo not in seen:
+            probe([lo])
+        if not meets(seen[lo], target):
+            return {"rate": 0.0, "probes": seen}
+        parts = width + 1
+        for _ in range(max(1, round(steps / math.log2(parts)))):
+            grid = [lo * (hi / lo) ** (i / parts) for i in range(1, parts)]
+            probe(grid)
+            ok = [r for r in grid if meets(seen[r], target)]
+            # monotone test: the boundary lies after the last passing rate
+            last = max(ok) if ok else lo
+            above = [r for r in grid if r > last]
+            lo, hi = last, (min(above) if above else hi)
     return {"rate": lo, "at_rate": seen[lo], "probes": {f"{k:.4g}": v for k, v in seen.items()}}
