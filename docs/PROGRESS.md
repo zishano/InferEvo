@@ -432,6 +432,12 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   coverage. Two search fixes: decode KV overflow in overloaded probes is
   an overloaded probe; launcher-rejected candidates are skipped
   (TIER3_DESIGN.md). Runs are reproducible (37/37 identical).
+- E0082 (user: prefill variants of the new optimum, 128 GPUs only): no
+  prefill-side configuration beats it. Budget 8192 ties (21.43 req/s) with
+  TTFT p99 3.58 s instead of 4.39 s. PP8xEP4 −4 %, EP2xETP2 −15 %, TP2
+  −22 %, TP8 −39 %, PP2xEP8 −44 %, PP1xEP16 −81 %; P:D 5:3 is decode-bound
+  (EP16 KV holds b128). Fix: resource attribution skips expert-TP layouts
+  (the Tier-1 template has no expert TP).
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

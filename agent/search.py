@@ -167,6 +167,8 @@ def _elasticity(hw, stage, tp, ep, pp, batch):
 def attribution(pb: Problem, d: Deployment, side: str) -> dict:
     """Graph-bound resource elasticity of one representative round of `side`
     (1 = round time scales fully with that resource; screening evidence)."""
+    if getattr(d, f"{side}_etp") != 1:         # the Tier-1 template has no expert TP: no screening value
+        return None
     stage, tp, ep, pp, batch = representative_round(pb, d, side)
     return _elasticity(d.hardware, stage, tp, ep, pp, tuple(batch))
 
