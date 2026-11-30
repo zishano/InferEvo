@@ -1,0 +1,236 @@
+{
+ "experiment": "E0078",
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "c487c90f87cd70e5ba2f205a9503c0917c22c25c",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "90277069bf0572e5f06c8afa238ff5c2e1133930",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "861c3f30d2a5f6e1dddd2522b7d5bef0d446831af05e89e80767df9cb3461d7f"
+  }
+ },
+ "results": {
+  "h200": {
+   "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b4096-512-m32-512-mc8-1-rdp",
+   "input_tokens": 8192,
+   "output_tokens": 1024,
+   "arrivals": "Poisson, seed 1",
+   "rate_rps": 19.655688577709917,
+   "requests": 11793,
+   "probe_s": 600.0,
+   "input_tokens_per_s": 161344.9127372442,
+   "output_tokens_per_s": 19809.12184163566,
+   "slo_attainment": 1.0,
+   "stable_by_current_check": true,
+   "decode_growth": 1.1742921935333812,
+   "ttft_ms": {
+    "p50": 867.4450066092163,
+    "p99": 1572.0107107913464
+   },
+   "tpot_ms": {
+    "p50": 28.99583391715391,
+    "p99": 34.1146549667646
+   },
+   "in_system": {
+    "mean": 602.9123151941095,
+    "max": 713
+   },
+   "before_first_token": {
+    "mean": 18.502985583745833,
+    "max": 38
+   },
+   "in_decode_batch": {
+    "mean": 511.38969058916155,
+    "max": 515
+   },
+   "waiting_for_decode_slot": {
+    "mean": 73.01963902120085,
+    "max": 176
+   },
+   "decode_slots": 512,
+   "prefill_instances": 4,
+   "prefill_round": {
+    "max_requests": 32,
+    "tokens": 4096
+   },
+   "decode_slot_wait_s": {
+    "mean": 3.7917782757724954,
+    "p50": 3.2130200952960877,
+    "p99": 8.45916843352029
+   },
+   "steady_gap_ms": 25.78792847555178,
+   "decode_service_rps": 19.40786981117008,
+   "utilization": 1.0127689833531965,
+   "wait_trend": [
+    {
+     "arrival_s": [
+      0,
+      100
+     ],
+     "requests": 1961,
+     "decode_slot_wait_s": 0.13171131834012254
+    },
+    {
+     "arrival_s": [
+      100,
+      201
+     ],
+     "requests": 1965,
+     "decode_slot_wait_s": 2.0377327110705474
+    },
+    {
+     "arrival_s": [
+      201,
+      301
+     ],
+     "requests": 1964,
+     "decode_slot_wait_s": 2.467841160824116
+    },
+    {
+     "arrival_s": [
+      301,
+      401
+     ],
+     "requests": 1955,
+     "decode_slot_wait_s": 3.834453652248072
+    },
+    {
+     "arrival_s": [
+      401,
+      501
+     ],
+     "requests": 1994,
+     "decode_slot_wait_s": 6.521459910358574
+    },
+    {
+     "arrival_s": [
+      501,
+      602
+     ],
+     "requests": 1954,
+     "decode_slot_wait_s": 7.689393613414244
+    }
+   ]
+  },
+  "b300": {
+   "deployment": "b300-p4x4-d2x4-ep4-32-pp4-1-b4096-512-m32-512-mc8-1-rdp",
+   "input_tokens": 8192,
+   "output_tokens": 1024,
+   "arrivals": "Poisson, seed 1",
+   "rate_rps": 36.44123631221413,
+   "requests": 21865,
+   "probe_s": 600.0,
+   "input_tokens_per_s": 297298.497074689,
+   "output_tokens_per_s": 36718.8495472928,
+   "slo_attainment": 1.0,
+   "stable_by_current_check": true,
+   "decode_growth": 1.1852102046080393,
+   "ttft_ms": {
+    "p50": 429.616107805586,
+    "p99": 725.3745917220158
+   },
+   "tpot_ms": {
+    "p50": 32.56202740511594,
+    "p99": 36.62821575667476
+   },
+   "in_system": {
+    "mean": 1216.9632165094147,
+    "max": 1368
+   },
+   "before_first_token": {
+    "mean": 16.561482838269594,
+    "max": 36
+   },
+   "in_decode_batch": {
+    "mean": 1023.9827086852207,
+    "max": 1027
+   },
+   "waiting_for_decode_slot": {
+    "mean": 176.41902498591892,
+    "max": 330
+   },
+   "decode_slots": 1024,
+   "prefill_instances": 4,
+   "prefill_round": {
+    "max_requests": 32,
+    "tokens": 4096
+   },
+   "decode_slot_wait_s": {
+    "mean": 4.912433573866591,
+    "p50": 4.711473280297014,
+    "p99": 9.093446576984775
+   },
+   "steady_gap_ms": 27.89147309863438,
+   "decode_service_rps": 35.88829867704475,
+   "utilization": 1.015407184390244,
+   "wait_trend": [
+    {
+     "arrival_s": [
+      0,
+      100
+     ],
+     "requests": 3628,
+     "decode_slot_wait_s": 0.5405968624899574
+    },
+    {
+     "arrival_s": [
+      100,
+      200
+     ],
+     "requests": 3641,
+     "decode_slot_wait_s": 2.2268857719215225
+    },
+    {
+     "arrival_s": [
+      200,
+      300
+     ],
+     "requests": 3665,
+     "decode_slot_wait_s": 3.722086209251029
+    },
+    {
+     "arrival_s": [
+      300,
+      400
+     ],
+     "requests": 3692,
+     "decode_slot_wait_s": 6.3043782940992426
+    },
+    {
+     "arrival_s": [
+      400,
+      501
+     ],
+     "requests": 3596,
+     "decode_slot_wait_s": 8.009312889337478
+    },
+    {
+     "arrival_s": [
+      501,
+      601
+     ],
+     "requests": 3643,
+     "decode_slot_wait_s": 7.539130230797344
+    }
+   ]
+  }
+ }
+}
