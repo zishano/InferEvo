@@ -1,0 +1,141 @@
+{
+ "layout": {
+  "hardware": "b300",
+  "tp": 4,
+  "ep": 64,
+  "pp": 1,
+  "groups": 16,
+  "efficiency": {},
+  "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b"
+ },
+ "decode_anchors": 120,
+ "decode_heldout": {
+  "median": 0.007050132914612367,
+  "max": 0.022214869815679977
+ },
+ "scales": {
+  "prefill": 1.0,
+  "decode": 1.411721909046173
+ },
+ "runs": {
+  "A": {
+   "tier2": {
+    "ttft_p50": 15.74052387734759,
+    "ttft_p99": 20.945561483489918,
+    "tpot_p50": 13.086502781691667
+   },
+   "rel_err": {
+    "ttft_p50": 0.5283132342668655,
+    "ttft_p99": 0.6948708066578362,
+    "tpot_p50": -0.29708637603167354
+   },
+   "rel_err_calibrated": {
+    "ttft_p50": 0.5283132342668655,
+    "ttft_p99": 0.6948708066578362,
+    "tpot_p50": -6.462815671515187e-08
+   }
+  },
+  "B": {
+   "tier2": {
+    "ttft_p50": 27.37814540888661,
+    "ttft_p99": 41.23966893558606,
+    "tpot_p50": 14.0418886880798
+   },
+   "rel_err": {
+    "ttft_p50": 0.3643198156901333,
+    "ttft_p99": 0.22818061559148628,
+    "tpot_p50": -0.3262353211285538
+   },
+   "rel_err_calibrated": {
+    "ttft_p50": 0.3643198156901333,
+    "ttft_p99": 0.22818061559148628,
+    "tpot_p50": -0.04837574103757547
+   }
+  }
+ },
+ "prefill": {
+  "key": {
+   "hardware": "b300",
+   "tp": 4,
+   "ep": 64,
+   "pp": 1,
+   "groups": 16,
+   "efficiency": {},
+   "cost_model_version": "b7f1f2e85632a7645a9585788a6cc8ca37655f709039465898bc59c5dd65d396",
+   "stage": "p",
+   "target": "Tier-2 engine TTFT/rounds, budgets 128/512/2048, prompts to 40k; x1.0551 load calibration (run A); x1.0000 load calibration (run A)"
+  },
+  "coef": [
+   0.007178832056503029,
+   0.00021378292701123818,
+   0.0,
+   0.00013579986644067762,
+   5.068604196331672e-10,
+   0.004495797301540663,
+   4.831616946027277e-06
+  ],
+  "train_n": 42,
+  "train_median_rel_err": 0.015571485064627317,
+  "train_p90_rel_err": 0.06296421476948587,
+  "notes": []
+ },
+ "decode": {
+  "key": {
+   "hardware": "b300",
+   "tp": 4,
+   "ep": 64,
+   "pp": 1,
+   "groups": 16,
+   "efficiency": {},
+   "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+   "stage": "d",
+   "max_requests": 512,
+   "target": "exported-graph bounds, <= 512 requests, KV to 48k; x1.4117 load calibration (run A)"
+  },
+  "coef": [
+   0.007897722337738163,
+   5.4391939642624195e-05,
+   0.0,
+   0.0,
+   4.565331348959089e-09,
+   0.003004953941804399,
+   1.3610317425877764e-06
+  ],
+  "train_n": 96,
+  "train_median_rel_err": 0.0047252673259736665,
+  "train_p90_rel_err": 0.013119464989999621,
+  "notes": []
+ },
+ "max_round_requests": {
+  "C(fit)": 512,
+  "D(held-out)": 512
+ },
+ "validated_max_requests": 512,
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "c487c90f87cd70e5ba2f205a9503c0917c22c25c",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "90277069bf0572e5f06c8afa238ff5c2e1133930",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "e226724efe5a8d1fe94298f7b48c7e856ba62c72b24a3d0b575cef27785aa17a"
+  }
+ },
+ "lowering": "grouped"
+}
