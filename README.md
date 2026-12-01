@@ -35,7 +35,7 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 | `agent/` | 研究控制器（状态机 + ledger）、搜索策略、LLM policy |
 | `mechanisms/` | 机制规格（`specs/`）、组件清单与影响分析、候选隔离（worktree）、生命周期记录（`lineage.jsonl`、`receipts/`） |
 | `validation/` | 独立验证：带来源的硬件参数、模型一致性、数学参考实现、round bound、容量、校准 |
-| `experiments/` | `EXXXX_*/run.py` 及按版本保存的结果（E0001–E0082）；`_optimize/` 存放搜索 ledger，`_tier3_cache/` 存放 Tier-3 轮次缓存 |
+| `experiments/` | `EXXXX_*/run.py` 及按版本保存的结果（E0001–E0084）；`_optimize/` 存放搜索 ledger，`_tier3_cache/` 存放 Tier-3 轮次缓存 |
 | `tools/` | 命令行入口 `optimize.py`、`simulate.py`；`ledger_view.py`（查看搜索 ledger）、`pareto_plot.py`（画 Pareto 前沿） |
 | `tests/` | InferEvo 单元测试 |
 | `docs/` | 架构、决策记录、进度、各阶段报告、成本模型变更记录（`docs/changes/`） |
@@ -128,10 +128,10 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 | + prefill budget 4096 | 17.1 | **36.4** |
 | + 一个 EP64 decode 实例（H200） | **19.7** | —（EP64 每卡 8 个请求时 34.1，不如 EP32 每卡 16 个） |
 
-上表是 Tier-1 的结果。H200 用 Tier-3 搜索后找到了更好的部署：**21.4 req/s**（Tier-3），见下文“Tier-3 复核与搜索”。
+上表是 Tier-1 的结果。H200 用 Tier-3 搜索后找到了更好的部署：**21.2 req/s**（Tier-3，D30 口径），见下文“Tier-3 复核与搜索”。
 
 当前最优结构：
-- **prefill**：4 个 16 GPU 实例，PP4×EP4，开启 expert chunking（8）和 rank dispatch。budget：H200 推荐 8192（与 4096 容量相同，TTFT p99 从 4.4 s 降到 3.6 s，见 E0082），B300 为 4096。
+- **prefill**：4 个 16 GPU 实例，PP4×EP4，开启 expert chunking（8）和 rank dispatch。budget：H200 推荐 8192（比 4096 容量高 0.6 %，TTFT p99 从 4.4 s 降到 3.6 s，见 E0082），B300 为 4096。
 - **decode**：
   - H200（Tier-3）：2 个 32 GPU 实例，EP32，batch 512。
   - B300（Tier-1）：2 个 32 GPU 实例，EP32，batch 512。
@@ -156,19 +156,21 @@ InferEvo 在没有真实 GPU 集群的前提下，完全在仿真环境中对大
 
 ### Tier-3 复核与搜索（H200）
 
-先用 Tier-3 复核 Tier-1 找到的 H200 最优解，并逐项关掉单个改动做消融（[E0080](experiments/E0080_tier3_capacity/run.py)、[E0081](experiments/E0081_tier3_confirm/run.py)）。然后用 Tier-3 完整跑了一次 Pareto 搜索：56 次评估，耗时 96 分钟。Tier-3 用 300 s 探测，稳定性直接检查 decode 槽位排队是否增长；所有运行都可复现（37/37 结果一致）。
+先用 Tier-3 复核 Tier-1 找到的 H200 最优解，并逐项关掉单个改动做消融（[E0080](experiments/E0080_tier3_capacity/run.py)、[E0081](experiments/E0081_tier3_confirm/run.py)）。然后用 Tier-3 完整跑了一次 Pareto 搜索：56 次评估，耗时 91 分钟。Tier-3 用 300 s 探测，稳定性直接检查 decode 槽位排队是否增长；所有运行都可复现（37/37 结果一致）。
+
+**容量口径（D30，[E0084](experiments/E0084_prefill_queue_check/run.py)）**：容量取“通过的最高到达率”和“其上第一个失败探测实测到的服务速率”两者中较小的那个。原因是 300 s 探测分不清利用率 0.99 和 1.003：旧口径下 H200 最优解的 21.43 req/s 恰好卡在 prefill 饱和点（实测服务速率 21.26 req/s），排队在缓慢增长却仍判为通过。本节和下一节的 Tier-3 数字都按新口径重算，比旧口径低 0–1.8 %（pp1-ep16 低 4 %），结论不变。
 
 | 部署（prefill 均为 P4 × PP4×EP4，budget 4096） | Tier-3 (req/s) | Tier-1 (req/s) | 结论 |
 |---|---|---|---|
-| **新最优解：D2 × EP32 b512，expert chunking 8 + rank dispatch** | **21.43** | 无模型 | prefill-bound；164.6 tok/s/GPU，TPOT 35 ms，TTFT p99 4.4 s；比 EP64 方案高 +11.4 % |
-| Tier-3 搜索最佳：同上，expert chunking 4 | 21.20 | 无模型 | 搜索第 51 次评估找到 |
-| 原 Tier-1 最优解：D1 × EP64 b512 | 19.23 | 19.66 | decode-bound；TPOT p50 25.7 ms，TTFT p99 1.6 s |
-| 换成 D2 × EP32 b256 | 17.64 | 17.07 | EP64 收益在 Tier-3 下为 +9.0 %（Tier-1 估计 +15.1 %） |
-| prefill budget 改回 2048 | 18.22 | 18.02 | 变成 prefill-bound；budget 4096 带来 +5.5 % |
-| 关掉 rank dispatch | 17.45 | — | 变成 prefill-bound；rank dispatch 带来 +10.2 % |
-| 关掉 expert chunking | 19.23 | — | 容量不变，但 TTFT p99 从 1.6 s 涨到 3.0 s：它现在改善的是延迟，不是容量 |
+| **新最优解：D2 × EP32 b512，expert chunking 8 + rank dispatch** | **21.08** | 无模型 | prefill-bound；162.7 tok/s/GPU，TPOT 35 ms，TTFT p99 4.4 s；比 EP64 方案高 +9.9 %。prefill budget 改为 8192 后为 21.20（见下节） |
+| 同上，expert chunking 4 | 20.82 | 无模型 | |
+| 原 Tier-1 最优解：D1 × EP64 b512 | 19.18 | 19.66 | decode-bound；TPOT p50 25.7 ms，TTFT p99 1.6 s |
+| 换成 D2 × EP32 b256 | 17.64 | 17.07 | EP64 收益在 Tier-3 下为 +8.7 %（Tier-1 估计 +15.1 %） |
+| prefill budget 改回 2048 | 18.04 | 18.02 | 变成 prefill-bound；budget 4096 带来 +6.3 % |
+| 关掉 rank dispatch | 17.34 | — | 变成 prefill-bound；rank dispatch 带来 +10.6 % |
+| 关掉 expert chunking | 19.19 | — | 容量基本不变，但 TTFT p99 从 1.6 s 涨到 3.0 s：它现在改善的是延迟，不是容量 |
 
-Tier-1 与 Tier-3 的差异有正有负（−2..+3 %），并不只是稳定性判据的偏差造成的。
+Tier-1 与 Tier-3 的差异有正有负（−3..+3 %），并不只是稳定性判据的偏差造成的。
 
 **为什么 Tier-1 没找到 EP32 b512**：H200 上没有经过验证、能覆盖 max batch 512 的 EP32 decode surrogate，所以 Tier-1 根本无法评估这个部署。Tier-1 的最优解受限于 surrogate 的覆盖范围；Tier-3 直接在算子级给轮次定价，没有这个限制。
 
@@ -178,22 +180,22 @@ Tier-1 与 Tier-3 的差异有正有负（−2..+3 %），并不只是稳定性�
 
 | 变体 | Tier-3 (req/s) | 相对基准 | TTFT p99 | TPOT p50 | 瓶颈 |
 |---|---|---|---|---|---|
-| **基准** | **21.43** | — | 4.39 s | 35.1 ms | prefill |
-| **prefill budget 8192** | **21.43** | 0 % | **3.58 s** | 35.1 ms | prefill |
-| prefill PP8×EP4（2 个 32 GPU 实例） | 20.53 | −4 % | 3.50 s | 32.8 ms | prefill |
-| expert TP：EP2×ETP2 | 18.22 | −15 % | 4.30 s | 28.3 ms | prefill |
-| attention TP2（两侧） | 16.71 | −22 % | 3.76 s | 26.6 ms | prefill |
-| attention TP8（两侧，prefill PP2×EP8） | 13.02 | −39 % | 2.65 s | 37.2 ms | decode |
-| prefill PP2×EP8 | 11.94 | −44 % | 3.63 s | 19.4 ms | prefill |
-| P:D 5:3（D3 × EP16，KV 只能放下 b128） | 11.56 | −46 % | 0.89 s | 30.4 ms | decode |
-| prefill PP1×EP16 | 4.13 | −81 % | 7.43 s | 12.5 ms | prefill |
+| 基准 | 21.08 | — | 4.39 s | 35.1 ms | prefill |
+| **prefill budget 8192** | **21.20** | **+0.6 %** | **3.58 s** | 35.1 ms | prefill |
+| prefill PP8×EP4（2 个 32 GPU 实例） | 20.38 | −3.3 % | 3.50 s | 32.8 ms | prefill |
+| expert TP：EP2×ETP2 | 18.07 | −14 % | 4.30 s | 28.3 ms | prefill |
+| attention TP2（两侧） | 16.71 | −21 % | 3.76 s | 26.6 ms | prefill |
+| attention TP8（两侧，prefill PP2×EP8） | 12.94 | −39 % | 2.65 s | 37.2 ms | decode |
+| prefill PP2×EP8 | 11.94 | −43 % | 3.63 s | 19.4 ms | prefill |
+| P:D 5:3（D3 × EP16，KV 只能放下 b128） | 11.56 | −45 % | 0.89 s | 30.4 ms | decode |
+| prefill PP1×EP16 | 3.97 | −81 % | 7.43 s | 12.5 ms | prefill |
 
 结论：
-- 没有任何 prefill 侧配置能超过基准；budget 8192 容量相同、TTFT 更低，因此推荐使用。
+- 只有 budget 8192 比基准好：容量 +0.6 %，TTFT p99 从 4.4 s 降到 3.6 s，因此推荐使用。Tier-3 搜索（D30 口径）独立找到的最优解也正是它（第 55 次评估）。
 - PP4×EP4 是最佳 prefill 布局：每个 stage 的 EP 一旦超过 4 张卡，MoE all-to-all 的代价就让容量大幅下降。
 - attention TP4 最佳；expert TP 也不划算。
 - P:D 比例无法再向 prefill 倾斜：EP16 decode 实例的 KV 容量限制了 batch，decode 会先成为瓶颈。
-- 在现有机制和 128 GPU 下，H200 约 21.4 req/s 已到上限；要继续提升，需要新的 prefill 机制。
+- 在现有机制和 128 GPU 下，H200 约 21.2 req/s 已到上限；要继续提升，需要新的 prefill 机制（prefill 一轮的耗时拆解见 [E0083](experiments/E0083_prefill_breakdown/run.py)）。
 
 Tier-3 搜索还修了两处问题：
 - 过载探测中出现 decode KV 溢出时，标记为“过载”，不再让搜索失败。
@@ -209,7 +211,7 @@ Tier-3 搜索还修了两处问题：
 
 | 曲线 | 数据来源 | 前沿点数 | 吞吐最高的点 |
 |---|---|---|---|
-| 实线：Tier-3 搜索 | `experiments/_optimize/20261130-160932-h200-...-pareto-t3.jsonl` | 27 | 163.3 tok/s/GPU，28.8 tok/s/user（D2 × EP32 b512） |
+| 实线：Tier-3 搜索（D30 口径） | `experiments/_optimize/20261201-112436-h200-...-pareto-t3.jsonl` | 24 | 164.3 tok/s/GPU，28.5 tok/s/user（D2 × EP32 b512，budget 8192） |
 | 虚线：Tier-1 搜索（E0077） | `experiments/_optimize/20261130-035129-h200-...-pareto.jsonl` | 21 | 154.2 tok/s/GPU，33.4 tok/s/user（D1 × EP64 b512） |
 
 曲线越靠右上越好。
@@ -234,8 +236,8 @@ Tier-3 搜索还修了两处问题：
 - **扩展设计空间的价值**：在相同预算和评估器下，扩展后的设计空间让最优容量提升 +9 % / +14 %，Pareto 前沿 hypervolume ×1.06（E0067）。
 - **跨硬件迁移不对称**（E0072）：每个机制在两种 GPU 上都有收益，但幅度差 2–10 倍。把 H200 的最优结构搬到 B300 会损失 22.9 %；B300 的最优结构在 H200 上无法部署。
 - **未来硬件**（E0070，ANALYTIC）：HBM 带宽是主要杠杆。带宽 ×2 时容量 ×1.58，算力 ×2 时 ×1.12，网络 ×2 时 ×1.06；最优结构的形态保持不变。
-- **评估器的覆盖范围决定了最优解的上限**：Tier-1 只能评估有 surrogate 的部署。换成 Tier-3 后，同样 56 次评估找到的 H200 最优解从 19.2 提高到 21.4 req/s（Tier-3 口径）。
-- **H200 prefill 已无配置空间**（E0082）：9 个 prefill 侧变体都不超过最优解，PP4×EP4、attention TP4、P:D 4:4 仍是最优；只有 budget 8192 在同容量下降低 TTFT。
+- **评估器的覆盖范围决定了最优解的上限**：Tier-1 只能评估有 surrogate 的部署。换成 Tier-3 后，同样 56 次评估找到的 H200 最优解从 19.2 提高到 21.2 req/s（Tier-3，D30 口径）。
+- **H200 prefill 已无配置空间**（E0082）：PP4×EP4、attention TP4、P:D 4:4 仍是最优；只有 budget 8192 略好（+0.6 %，TTFT 更低）。prefill 一轮以计算为主（E0083）：关键路径上 routed-expert GEMM 占 33 %、attention 投影占 27 %。
 - **搜索策略**（E0076）：MAP-Elites 选择被 Pareto 选择支配，因此推荐继续使用 Pareto（`--select pareto`）。
 - **验证策略**（E0075）：按影响闭包选择回归测试，只需运行 67 个单元中的 20–35 个，就能抓住全量测试能抓到的 7/7 个故障。
 

@@ -4,7 +4,7 @@ TTFT p99 4.4 s). 128 GPUs, 8K/1K Poisson, SLO TTFT 5 s / TPOT 50 ms,
 Tier-3 only (300 s probes, direct stability test). Each variant changes one
 prefill-side thing; TP variants change both sides (the state handoff needs
 equal attention TP). Variants the launcher or check() refuse are recorded
-as infeasible.
+as infeasible. Capacities use D30 (capped at the measured service rate).
 
     ./ie.sh experiments/E0082_prefill_variants/run.py [case-prefix ...]
 """
@@ -40,7 +40,7 @@ CASES = {
     # TP8 needs >= 8 GPUs per prefill stage -> PP2 x EP8
     "tp8-pp2-ep8": replace(BASE, prefill_tp=8, decode_tp=8, prefill_ep=8, prefill_pp=2),
 }
-FIELDS = ("capacity_rps", "tokens_per_s_gpu", "tokens_per_s_user", "prefill_tokens_per_s_gpu",
+FIELDS = ("capacity_rps", "probe_capacity_rps", "service_rps", "tokens_per_s_gpu", "tokens_per_s_user", "prefill_tokens_per_s_gpu",
           "decode_tokens_per_s_gpu", "ttft_p99_ms", "tpot_p50_ms", "bottleneck", "wall_s")
 
 
@@ -57,7 +57,7 @@ def score(name):
         lines = (exc.stderr or b"").decode(errors="replace").strip().splitlines()
         return name, {**out, "infeasible": ["launcher: " + (lines[-1] if lines else str(exc))]}
     e = search.evaluate(pb, d)
-    return name, {**out, **{k: e[k] for k in FIELDS}}
+    return name, {**out, **{k: e.get(k) for k in FIELDS}}
 
 
 def main(prefixes):

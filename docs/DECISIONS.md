@@ -333,3 +333,24 @@ Amendment (2026-11-30, user: "后面不测试B300，只测试H200，两个是差
 from here on only H200 is tested; B300 results stay as recorded. E0081's
 B300 cases were stopped before they finished.
 
+## D30 — Tier-3 capacity is capped at the measured service rate (2026-12-01)
+
+Evidence (E0084): at the H200 optimum's capacity, 21.43 req/s, the prefill
+ran at saturation. The overloaded probe at 22.0 req/s completed 21.26 req/s
+of prefill (its service rate); at 21.43 the prefill wait rose 1.1 -> 1.9 s
+and the backlog 23 -> 62 within the 300 s probe, which passed (TTFT growth
+1.30 < 2). A 300 s probe cannot separate utilization 0.99 from 1.003.
+
+Decision (user: "按这个口径修改并重算"): for fixed ISL/OSL Tier-3
+evaluations, capacity = min(highest passing rate, service rate of the lowest
+failing probe above it), service rate = min(prompt tokens / ISL, output
+tokens / OSL) completed per second over the last two thirds of that
+probe's window (`steady.cap_by_service`; the whole window reads decode ~2 %
+low because a decode call lasts ~36 s and the window starts ~30 s after
+the first arrival — found in the first recomputation, which was discarded). A failing probe that is not saturated measures a
+service rate >= its rate and does not bind. Throughput figures reported at
+capacity scale with the capped rate; latencies stay as measured at the
+passing probe (conservative). Ledgers record `probe_capacity_rps` and
+`service_rps`. Tier-3 results before D30 (E0080–E0082, the first Tier-3
+search) are recomputed; Tier-1 is unchanged.
+

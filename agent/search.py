@@ -200,6 +200,8 @@ def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
         if pb.workload == "fixed":
             prewarm(tier3_config(tier2_config(dep), retention=dep.kv_retention), pb.isl, pb.osl)
         cap = steady.capacity_parallel(lambda r: run(pb, dep, r, speedup), 0.25, 1.0, steps=6)
+        if pb.workload == "fixed":           # D30: never above the bottleneck's measured service rate
+            cap = steady.cap_by_service(cap, pb.isl, pb.osl)
     else:
         cap = steady.capacity(lambda r: run(pb, dep, r, speedup), 0.25, 1.0, steps=6)
     fails = [m for r, m in cap["probes"].items() if not steady.meets(m) and float(r) > cap["rate"]]
@@ -211,6 +213,8 @@ def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
     m = cap.get("at_rate")
     side = diagnose(evidence)
     return {"key": dep.key, "deployment": asdict(dep), "capacity_rps": cap["rate"],
+            **({"probe_capacity_rps": cap["probe_rate"], "service_rps": cap["service_rate"]}
+               if "probe_rate" in cap else {}),
             "tokens_per_s_gpu": m["tokens_per_s_gpu"] if m else 0.0,
             "tokens_per_s_user": m["tokens_per_s_user"]["p50"] if m else 0.0,
             "prefill_tokens_per_s_gpu": m["prefill_tokens_per_s_gpu"] if m else 0.0,

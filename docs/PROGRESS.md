@@ -438,6 +438,31 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   −22 %, TP8 −39 %, PP2xEP8 −44 %, PP1xEP16 −81 %; P:D 5:3 is decode-bound
   (EP16 KV holds b128). Fix: resource attribution skips expert-TP layouts
   (the Tier-1 template has no expert TP).
+- E0083 (prefill round breakdown, analysis only): the optimum's 8K prefill
+  round is compute-bound (critical path 72 % compute-bound operators;
+  engine elasticity compute 0.59, network 0.34, HBM 0.17). Routed-expert
+  GEMM 33 % and attention projections 27 % of the critical path; contention
+  adds 23 % over the critical path; GPUs ~59 % compute-busy. Caveat to
+  check: at the 21.43 req/s capacity the measured prefill throughput is
+  21.16 req/s equivalent, so the prefill queue may grow slowly inside the
+  300 s probe (the prefill stability test needs late TTFT > 2x early and
+  > 1.25 s).
+- E0084 (user: verify the capacity): at 21.43 req/s the optimum's prefill
+  runs at saturation. Saturated prefill service = 21.26 req/s (first-token
+  rate at 22.0); at 21.43 the realized offered rate 21.32/s exceeds it, the
+  prefill wait rises 1.1 -> 1.9 s then hovers (backlog 23 -> 62) and the
+  300 s probe passes. Sustainable capacity <= 21.26 (−0.8 %). Proposed:
+  cap capacity at the service rate measured at the lowest failing probe.
+- D30 (user: change the capacity rule and recompute): Tier-3 capacity =
+  min(highest passing rate, service rate of the lowest failing probe),
+  service measured over the window's last two thirds (the first
+  recomputation measured decode over the whole window, ~2 % low, and was
+  discarded). E0081 / E0082 and the Tier-3 H200 search recomputed (91 min;
+  ledger `20261201-112436-...-pareto-t3.jsonl`, 36 of 56 capacities capped):
+  changes 0..−1.8 % (PP1xEP16 −4 %), conclusions unchanged. H200 optimum
+  P4 PP4xEP4 b8192 mc8 rd + D2 x EP32 b512: 21.20 req/s (search found it
+  independently), 164.3 tok/s/GPU, TTFT p99 3.58 s, TPOT 35.1 ms; with
+  budget 4096 21.08. README not yet updated (needs user approval).
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

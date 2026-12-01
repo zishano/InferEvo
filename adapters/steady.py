@@ -83,6 +83,14 @@ def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: f
     decode_growth = decode(win[-third:]) / decode(win[:third]) if decode(win[:third]) > 0 else 1.0
     zero = sum(c["zero_gaps"] for c in win) / max(1, sum(c["gaps"] for c in win))
     prefilled = sum(c["input"] for c in cs if c["emit"] and w0 <= c["emit"][0] <= w1)
+    # Service rates over the window's last two thirds: a decode call lasts
+    # OSL x TPOT (~36 s at 8K/1K), so the window's start (10 % of arrivals,
+    # ~30 s) still has decode ramping up; whole-window token rates read
+    # ~2 % low (E0084 check). Used by cap_by_service (D30).
+    s0 = w0 + span / 3
+    late_span = max(w1 - s0, 1e-9)
+    service = {"prefill_tokens_per_s": sum(c["input"] for c in cs if c["emit"] and s0 <= c["emit"][0] <= w1) / late_span,
+               "decode_tokens_per_s": sum(s0 <= e <= w1 for c in cs for e in c["emit"]) / late_span}
     # session JCT (agent DAGs; = e2e for single calls): sessions starting in the window
     ends = {}
     for c in cs:
@@ -111,6 +119,7 @@ def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: f
             # per-user decode speed (aiconfigurator-style tokens/s/user): 1 / TPOT
             "tokens_per_s_user": {"p50": 1 / _q([c["tpot"] for c in win if c["tpot"] > 0], .5),
                                   "p10": 1 / _q([c["tpot"] for c in win if c["tpot"] > 0], .9)},
+            "service_tokens_per_s": service,
             "queue_growth": late / early if early else None, "decode_growth": decode_growth,
             "decode_slot_wait_s": {"first_third": first_wait, "last_third": last_wait},
             "zero_gap_fraction": zero,
@@ -120,6 +129,40 @@ def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: f
 
 def meets(m: dict, target: float = 0.9) -> bool:
     return m["stable"] and m["slo_attainment"] >= target
+
+
+def service_rate(m: dict, isl: int, osl: int) -> float | None:
+    """Requests per second the deployment completed in a probe's window:
+    the slower of prefill (prompt tokens / ISL) and decode (output tokens /
+    OSL). In an overloaded probe this is the bottleneck side's service
+    rate. Measured over the window's last two thirds (decode has ramped
+    up). None for probes without throughput (decode KV overflow)."""
+    t = m.get("service_tokens_per_s")
+    if not t:
+        return None
+    return min(t["prefill_tokens_per_s"] / isl, t["decode_tokens_per_s"] / osl)
+
+
+def cap_by_service(cap: dict, isl: int, osl: int, target: float = 0.9) -> dict:
+    """Capacity = min(highest passing rate, service rate measured at the
+    lowest failing probe above it) (D30, E0084): a 300 s probe cannot tell
+    utilization 0.99 from 1.003, but an overloaded probe measures the
+    bottleneck's service rate. Fixed ISL/OSL only. Throughput figures of
+    the passing probe scale to the capped rate; latencies stay (they were
+    measured at the higher rate)."""
+    fails = sorted((float(r), m) for r, m in cap["probes"].items()
+                   if float(r) > cap["rate"] and not meets(m, target))
+    service = next((x for _, m in fails if (x := service_rate(m, isl, osl)) is not None), None)
+    out = dict(cap, probe_rate=cap["rate"], service_rate=service)
+    if service is not None and cap["rate"] > service:
+        out["rate"] = service
+        m = cap.get("at_rate")
+        if m:
+            f = service / m["offered_rate"] if m["offered_rate"] > service else 1.0
+            out["at_rate"] = dict(m, **{k: m[k] * f for k in (
+                "tokens_per_s_gpu", "prefill_tokens_per_s", "decode_tokens_per_s", "prefill_tokens_per_s_gpu",
+                "decode_tokens_per_s_gpu", "goodput_tokens_per_s_gpu") if k in m}, service_scale=f)
+    return out
 
 
 def capacity(run, lo: float, hi: float, target: float = 0.9, steps: int = 7) -> dict:

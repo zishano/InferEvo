@@ -25,6 +25,23 @@ class SteadyTests(unittest.TestCase):
         fake = lambda r: {"stable": True, "slo_attainment": 1.0 if r <= 7.3 else 0.5}
         self.assertAlmostEqual(steady.capacity(fake, 1.0, 4.0, steps=12)["rate"], 7.3, delta=0.05)
 
+    def test_capacity_capped_by_measured_service_rate(self):
+        # Passes at 21.43 nominal, overloaded at 22: the overloaded probe
+        # completes 21.26 req/s of prefill -> capacity 21.26 (D30).
+        ok = {"stable": True, "slo_attainment": 1.0, "offered_rate": 21.32, "tokens_per_s_gpu": 170.0,
+              "service_tokens_per_s": {"prefill_tokens_per_s": 21.15 * 8192, "decode_tokens_per_s": 21.2 * 1024}}
+        bad = {"stable": False, "slo_attainment": 0.4, "offered_rate": 21.91,
+               "service_tokens_per_s": {"prefill_tokens_per_s": 21.26 * 8192, "decode_tokens_per_s": 21.3 * 1024}}
+        overflow = {"stable": False, "slo_attainment": 0.0, "offered_rate": 40.0}
+        cap = {"rate": 21.43, "at_rate": ok, "probes": {"21.43": ok, "22.0": bad, "40.0": overflow}}
+        out = steady.cap_by_service(cap, 8192, 1024)
+        self.assertAlmostEqual(out["rate"], 21.26)
+        self.assertEqual(out["probe_rate"], 21.43)
+        self.assertAlmostEqual(out["at_rate"]["tokens_per_s_gpu"], 170.0 * 21.26 / 21.32)
+        # A failing probe that is not saturated (service >= capacity) does not bind.
+        lat = dict(bad, service_tokens_per_s={"prefill_tokens_per_s": 21.9 * 8192, "decode_tokens_per_s": 21.9 * 1024})
+        self.assertEqual(steady.cap_by_service(dict(cap, probes={"21.43": ok, "22.0": lat}), 8192, 1024)["rate"], 21.43)
+
     def test_decode_backlog_is_a_queue(self):
         # Calls wait longer and longer for a decode slot (the 2nd-token gap):
         # TTFT and mean TPOT stay within SLO, yet the system is not stable.

@@ -21,10 +21,10 @@
   "inferevo": {
    "name": "inferevo",
    "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
-   "commit": "db8461552c8090ec18629ea6ea49db32d2bcc949",
+   "commit": "d6878543a469cc759149568f5264f933ddf78fc1",
    "branch": "main",
    "dirty": true,
-   "dirty_digest": "82e4b6614debf0231f7d4142bf3f619d672d02bec03563729357087e45e13c5f"
+   "dirty_digest": "00ea8770eb9cbfc65bf4a88f6a0a6025e7fe76cfa89370ca126f6dd7b33faf3d"
   }
  },
  "cases": {
@@ -39,12 +39,14 @@
     "wall_s": 1717.2115590809844
    },
    "tier3": {
-    "capacity_rps": 19.23450770324325,
+    "capacity_rps": 19.175188904488824,
+    "probe_capacity_rps": 19.23450770324325,
+    "service_rps": 19.175188904488824,
     "tpot_p50_ms": 25.71620960210738,
     "ttft_p99_ms": 1604.5625155420353,
     "tokens_per_s_gpu": 150.94467924305937,
     "bottleneck": "decode",
-    "wall_s": 425.34185121487826
+    "wall_s": 1206.646342893131
    }
   },
   "h200-ep32-b256": {
@@ -59,11 +61,13 @@
    },
    "tier3": {
     "capacity_rps": 17.638121332925454,
+    "probe_capacity_rps": 17.638121332925454,
+    "service_rps": 17.679166790334126,
     "tpot_p50_ms": 27.44669049918887,
     "ttft_p99_ms": 1292.457641424221,
     "tokens_per_s_gpu": 138.38321266882056,
     "bottleneck": "decode",
-    "wall_s": 602.0221646116115
+    "wall_s": 842.7128772586584
    }
   },
   "h200-budget2048": {
@@ -77,12 +81,14 @@
     "wall_s": 911.9638938498683
    },
    "tier3": {
-    "capacity_rps": 18.220618156107065,
+    "capacity_rps": 18.039849037881584,
+    "probe_capacity_rps": 18.220618156107065,
+    "service_rps": 18.039849037881584,
     "tpot_p50_ms": 23.455010164035777,
     "ttft_p99_ms": 4632.443355848352,
-    "tokens_per_s_gpu": 142.28312137935026,
+    "tokens_per_s_gpu": 142.1476703789482,
     "bottleneck": "prefill",
-    "wall_s": 552.9991389042698
+    "wall_s": 775.1762306420133
    }
   },
   "h200-no-rank-dispatch": {
@@ -92,12 +98,14 @@
     "reason": "'prefill surrogate not validated for budget 4096'"
    },
    "tier3": {
-    "capacity_rps": 17.448123722644123,
+    "capacity_rps": 17.33628665727982,
+    "probe_capacity_rps": 17.448123722644123,
+    "service_rps": 17.33628665727982,
     "tpot_p50_ms": 22.194220466940482,
     "ttft_p99_ms": 4450.910713511035,
-    "tokens_per_s_gpu": 136.62715657451787,
+    "tokens_per_s_gpu": 136.37756347175494,
     "bottleneck": "prefill",
-    "wall_s": 569.6473284377716
+    "wall_s": 894.8873509080149
    }
   },
   "h200-no-expert-chunks": {
@@ -107,12 +115,14 @@
     "reason": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'dispatch': 'ranks'}\""
    },
    "tier3": {
-    "capacity_rps": 19.23450770324325,
+    "capacity_rps": 19.187727429633306,
+    "probe_capacity_rps": 19.23450770324325,
+    "service_rps": 19.187727429633306,
     "tpot_p50_ms": 25.493101092802878,
     "ttft_p99_ms": 2965.5095926091517,
     "tokens_per_s_gpu": 150.75636686813826,
     "bottleneck": "decode",
-    "wall_s": 1242.5148880332708
+    "wall_s": 520.4910686952062
    }
   },
   "h200-ep32-b512": {
@@ -122,12 +132,14 @@
     "reason": "'no decode surrogate validated for max batch 512'"
    },
    "tier3": {
-    "capacity_rps": 21.434680384852847,
+    "capacity_rps": 21.082033516372498,
+    "probe_capacity_rps": 21.434680384852847,
+    "service_rps": 21.082033516372498,
     "tpot_p50_ms": 35.09059825878427,
     "ttft_p99_ms": 4386.538328822269,
-    "tokens_per_s_gpu": 164.5646921640838,
+    "tokens_per_s_gpu": 162.69201397373627,
     "bottleneck": "prefill",
-    "wall_s": 679.749222308863
+    "wall_s": 546.3475406789221
    }
   },
   "h200-chunks4": {
@@ -137,12 +149,14 @@
     "reason": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'moe_chunks': 4, 'dispatch': 'ranks'}\""
    },
    "tier3": {
-    "capacity_rps": 19.23450770324325,
+    "capacity_rps": 19.1724947259812,
+    "probe_capacity_rps": 19.23450770324325,
+    "service_rps": 19.1724947259812,
     "tpot_p50_ms": 25.70901476453804,
     "ttft_p99_ms": 1720.2207475894795,
     "tokens_per_s_gpu": 150.95156162738644,
     "bottleneck": "decode",
-    "wall_s": 730.7807306740433
+    "wall_s": 551.4734594142064
    }
   },
   "h200-ep32-b512-chunks4": {
@@ -152,12 +166,14 @@
     "reason": "\"no validated Tier-1 surrogate for h200 TP4 EP4 PP4 options {'moe_chunks': 4, 'dispatch': 'ranks'}\""
    },
    "tier3": {
-    "capacity_rps": 21.203786290555865,
+    "capacity_rps": 20.82377668468279,
+    "probe_capacity_rps": 21.203786290555865,
+    "service_rps": 20.82377668468279,
     "tpot_p50_ms": 34.51741347333545,
     "ttft_p99_ms": 4646.014199742411,
-    "tokens_per_s_gpu": 162.7365432972968,
+    "tokens_per_s_gpu": 160.79894591057226,
     "bottleneck": "prefill",
-    "wall_s": 677.4615972992033
+    "wall_s": 364.28941885521635
    }
   }
  }

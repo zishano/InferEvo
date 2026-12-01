@@ -1,0 +1,110 @@
+{
+ "experiment": "E0083",
+ "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+ "round": {
+  "q": 8192,
+  "kv": 0,
+  "lm": 1
+ },
+ "stage_fractions": [
+  0.25806451612903225,
+  0.24731182795698925,
+  0.24731182795698925,
+  0.24731182795698925
+ ],
+ "graph": {
+  "operations": 65936,
+  "critical_path_s": 0.6085326156324488,
+  "serial_s": 3.5427391860883763,
+  "critical_by_category_s": {
+   "Attention core (KDA / MLA)": 0.017382829435643482,
+   "TP all-gather / reduce": 0.05166233429333314,
+   "Other (embedding, logits, I/O)": 0.0004149427555555556,
+   "Norm / residual / elementwise": 0.06380009088000009,
+   "Shared expert": 0.05031557442671247,
+   "MoE router": 0.02427142468594365,
+   "MoE dispatch / combine": 0.03077908899555554,
+   "MoE routed-expert GEMM": 0.20240398238101667,
+   "Attention projections": 0.16161758341032162,
+   "PP stage transfer": 0.002876768071111111,
+   "Dense FFN": 0.0030079962972491157
+  },
+  "critical_by_resource_s": {
+   "HBM": 0.11126264052749985,
+   "none": 0.0,
+   "network": 0.06102639384888853,
+   "compute": 0.43624358125604895
+  },
+  "serial_by_category_s": {
+   "Other (embedding, logits, I/O)": 0.003755602346666666,
+   "TP all-gather / reduce": 1.0284944708267734,
+   "Norm / residual / elementwise": 0.25520036351999564,
+   "Attention projections": 0.656480445641261,
+   "Attention core (KDA / MLA)": 0.06953111294007402,
+   "Dense FFN": 0.012031985188996461,
+   "MoE router": 0.09708569874377612,
+   "MoE dispatch / combine": 0.38173293283555654,
+   "MoE routed-expert GEMM": 0.805049190827402,
+   "Shared expert": 0.2012622977068501,
+   "PP stage transfer": 0.03211508551111135
+  },
+  "max_load_per_gpu_s": {
+   "HBM": 0.07790564128083355,
+   "network": 0.08715211889777799,
+   "compute": 0.11401613410742731
+  },
+  "critical_path_if_category_2x_faster_s": {
+   "Attention core (KDA / MLA)": 0.5998412009146268,
+   "Attention projections": 0.5277238239272872,
+   "Dense FFN": 0.607028617483824,
+   "MoE dispatch / combine": 0.5931434691291065,
+   "MoE routed-expert GEMM": 0.5073306774974508,
+   "MoE router": 0.5963969032894747,
+   "Norm / residual / elementwise": 0.5766325701924447,
+   "Other (embedding, logits, I/O)": 0.6083251442546709,
+   "PP stage transfer": 0.6070942315968931,
+   "Shared expert": 0.5833748284190928,
+   "TP all-gather / reduce": 0.5827014484857778
+  }
+ },
+ "engine_round_s": {
+  "peak": 0.7513292457931571,
+  "compute x0.5": 1.1942564628453252,
+  "HBM x0.5": 0.8799654797539967,
+  "network x0.5": 1.0087159105525683
+ },
+ "elasticity": {
+  "compute x0.5": 0.5895247916039557,
+  "HBM x0.5": 0.17121153566309277,
+  "network x0.5": 0.342575064394965
+ },
+ "stage_time_s": 0.1938914182692018,
+ "prefill_tokens_per_s_per_instance": 42250.45168644907,
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "d6878543a469cc759149568f5264f933ddf78fc1",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "ee8dd57664f980ba056811c6ace8c08966032726b1243c118fe8ab23c9d2ebbb"
+  }
+ }
+}

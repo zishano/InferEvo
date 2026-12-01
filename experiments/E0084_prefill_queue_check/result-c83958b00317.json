@@ -1,0 +1,237 @@
+{
+ "experiment": "E0084",
+ "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+ "probes": {
+  "20.0": {
+   "offered_rate": 19.825684306652832,
+   "first_tokens_per_s": 19.83807535934449,
+   "ttft_mean_s_by_third": [
+    1.0579163788739883,
+    1.0078158498038128,
+    1.0810489398716963
+   ],
+   "ttft_median_s_by_third": [
+    0.988726788487039,
+    0.9244208105018004,
+    0.9879465702504433
+   ],
+   "prefill_wait_mean_s_by_third": [
+    0.30658713308084395,
+    0.2564866040106687,
+    0.3297196940785521
+   ],
+   "ttft_floor_s": 0.7513292457931442,
+   "backlog_every_30s": [
+    [
+     0.0,
+     18
+    ],
+    [
+     30.0,
+     26
+    ],
+    [
+     60.0,
+     31
+    ],
+    [
+     90.0,
+     12
+    ],
+    [
+     120.0,
+     15
+    ],
+    [
+     150.0,
+     13
+    ],
+    [
+     180.0,
+     17
+    ],
+    [
+     210.0,
+     12
+    ],
+    [
+     240.0,
+     17
+    ]
+   ],
+   "ttft_p99_ms": 1879.848233017185,
+   "tpot_p50_ms": 31.840158104268372,
+   "slo_attainment": 1.0,
+   "stable": true,
+   "queue": null,
+   "queue_growth": 0.9994286065743413,
+   "decode_slot_wait_s": {
+    "first_third": 0.017549112759286094,
+    "last_third": 0.019330860643880746
+   }
+  },
+  "21.434680384852847": {
+   "offered_rate": 21.324699787506493,
+   "first_tokens_per_s": 21.15473231252831,
+   "ttft_mean_s_by_third": [
+    1.8915282568024139,
+    2.701656851533944,
+    2.3900772282987544
+   ],
+   "ttft_median_s_by_third": [
+    1.827294208125302,
+    2.720774968070728,
+    2.3842411294314445
+   ],
+   "prefill_wait_mean_s_by_third": [
+    1.1401990110092484,
+    1.9503276057407786,
+    1.6387479825055886
+   ],
+   "ttft_floor_s": 0.7513292457931655,
+   "backlog_every_30s": [
+    [
+     0.0,
+     23
+    ],
+    [
+     30.0,
+     31
+    ],
+    [
+     60.0,
+     59
+    ],
+    [
+     90.0,
+     69
+    ],
+    [
+     120.0,
+     62
+    ],
+    [
+     150.0,
+     49
+    ],
+    [
+     180.0,
+     48
+    ],
+    [
+     210.0,
+     57
+    ],
+    [
+     240.0,
+     62
+    ]
+   ],
+   "ttft_p99_ms": 3584.219752813482,
+   "tpot_p50_ms": 35.117271591618206,
+   "slo_attainment": 1.0,
+   "stable": true,
+   "queue": null,
+   "queue_growth": 1.3047932395503719,
+   "decode_slot_wait_s": {
+    "first_third": 0.018049348898654328,
+    "last_third": 0.020994877292601043
+   }
+  },
+  "22.0": {
+   "offered_rate": 21.911982413538272,
+   "first_tokens_per_s": 21.260432936469044,
+   "ttft_mean_s_by_third": [
+    2.699576295433221,
+    5.350880334133226,
+    7.37496763999642
+   ],
+   "ttft_median_s_by_third": [
+    2.2012642956001685,
+    5.3628141359709645,
+    7.390150051139244
+   ],
+   "prefill_wait_mean_s_by_third": [
+    1.9482470496400557,
+    4.59955108834006,
+    6.6236383942032555
+   ],
+   "ttft_floor_s": 0.7513292457931655,
+   "backlog_every_30s": [
+    [
+     0.0,
+     43
+    ],
+    [
+     30.0,
+     33
+    ],
+    [
+     60.0,
+     76
+    ],
+    [
+     90.0,
+     107
+    ],
+    [
+     120.0,
+     128
+    ],
+    [
+     150.0,
+     132
+    ],
+    [
+     180.0,
+     170
+    ],
+    [
+     210.0,
+     152
+    ],
+    [
+     240.0,
+     192
+    ]
+   ],
+   "ttft_p99_ms": 8954.840756643818,
+   "tpot_p50_ms": 35.11999382042442,
+   "slo_attainment": 0.43097898125355044,
+   "stable": false,
+   "queue": "prefill",
+   "queue_growth": 3.357248028329721,
+   "decode_slot_wait_s": {
+    "first_third": 0.018109809183123115,
+    "last_third": 0.020988617418032426
+   }
+  }
+ },
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "d6878543a469cc759149568f5264f933ddf78fc1",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "eb42b9c786bde36d1752904f58a31626443c000e32776e6c6745cdb088571802"
+  }
+ }
+}

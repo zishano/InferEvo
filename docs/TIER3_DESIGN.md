@@ -72,6 +72,13 @@ rejected candidate as infeasible, prints the launcher's reason and never
 proposes it again (first seen: D4 x PP4 x EP4 b128, "resource admission
 blocked ... insufficient memory").
 
+Capacity rule (D30, E0084): capacity = min(highest passing rate, service
+rate measured at the lowest failing probe above it), service rate = the
+slower of prompt tokens / ISL and output tokens / OSL per second over the
+probe window's last two thirds. The direct stability tests cannot separate
+utilization 0.99 from 1.003 in 300 s; an overloaded probe measures the
+bottleneck's service rate directly.
+
 ## Parallel strategies
 
 - **Prewarm** (`tier3_engine.prewarm`, engine `--price-rounds`): before a

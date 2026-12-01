@@ -7,6 +7,8 @@ validated surrogate) and Tier-3 capacity (300 s probes, direct decode-slot
 stability test, prewarm + parallel probes). Optima: P4 PP4xEP4 mc8 rd
 budget 4096 + D1 x EP64 b512; each ablation
 changes one thing. H200 only (user, 2026-11-30: B300 is no longer tested).
+Tier-3 capacities use D30 (capped at the measured service rate); Tier-1
+results are reused from the result file when present.
 
     ./ie.sh experiments/E0081_tier3_confirm/run.py [case-prefix ...]
 """
@@ -45,9 +47,26 @@ CASES = {
 }
 
 
+PRIOR = {}                                       # Tier-1 results kept from earlier runs (unchanged by D30)
+
+
 def score(name):
     d = CASES[name]
     out = {"deployment": d.key}
+    if "tier1" in PRIOR.get(name, {}):
+        out["tier1"] = PRIOR[name]["tier1"]
+    else:
+        out.update(_tier1(d))
+    t0 = time.perf_counter()
+    e3 = search.evaluate(search.Problem(hardware=d.hardware, duration=300.0, tier=3), d)
+    out["tier3"] = {k: e3.get(k) for k in ("capacity_rps", "probe_capacity_rps", "service_rps", "tpot_p50_ms",
+                                            "ttft_p99_ms", "tokens_per_s_gpu", "bottleneck")}
+    out["tier3"]["wall_s"] = time.perf_counter() - t0
+    return name, out
+
+
+def _tier1(d):
+    out = {}
     try:
         t0 = time.perf_counter()
         e1 = search.evaluate(search.Problem(hardware=d.hardware, duration=600.0), d)
@@ -55,11 +74,7 @@ def score(name):
         out["tier1"]["wall_s"] = time.perf_counter() - t0
     except KeyError as exc:                      # no validated Tier-1 surrogate for this layout
         out["tier1"] = {"capacity_rps": None, "reason": str(exc)}
-    t0 = time.perf_counter()
-    e3 = search.evaluate(search.Problem(hardware=d.hardware, duration=300.0, tier=3), d)
-    out["tier3"] = {k: e3[k] for k in ("capacity_rps", "tpot_p50_ms", "ttft_p99_ms", "tokens_per_s_gpu", "bottleneck")}
-    out["tier3"]["wall_s"] = time.perf_counter() - t0
-    return name, out
+    return out
 
 
 def main(prefixes):
@@ -67,6 +82,7 @@ def main(prefixes):
     cmv = cost_model_version()
     path = HERE / f"result-{cmv[:12]}.json"
     done = json.loads(path.read_text())["cases"] if path.exists() else {}
+    PRIOR.update(done)
     with ThreadPoolExecutor(4) as pool:          # the core cap bounds engine processes
         for name, r in pool.map(score, names):
             done[name] = r
