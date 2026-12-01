@@ -1,0 +1,65 @@
+{
+ "study": "O011",
+ "results": {
+  "h200 b1024": {
+   "deployment": "h200-p6x4-d1x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+   "capacity_rps": 12.436995920421689,
+   "service_rps": 12.436995920421689,
+   "tokens_per_s_gpu": 94.11879748721124,
+   "tokens_per_s_user": 20.52836396006803,
+   "ttft_p99_ms": 810.2160454844238,
+   "tpot_p50_ms": 48.713087995965466,
+   "bottleneck": "decode",
+   "wall_s": 290.4819001662545
+  },
+  "domain32 b1024": {
+   "deployment": "h200-p6x4-d1x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+   "capacity_rps": 24.673567606245282,
+   "service_rps": 24.673567606245282,
+   "tokens_per_s_gpu": 191.78719712850136,
+   "tokens_per_s_user": 25.449701660324855,
+   "ttft_p99_ms": 984.958400705807,
+   "tpot_p50_ms": 39.293191462395924,
+   "bottleneck": "decode",
+   "wall_s": 243.13787865592167
+  },
+  "domain32 b1200": {
+   "deployment": "h200-p6x4-d1x4-ep4-32-pp4-1-b8192-1200-m32-1200-mc8-1-rdp",
+   "capacity_rps": 25.972269288432727,
+   "service_rps": 25.972269288432727,
+   "tokens_per_s_gpu": 200.34114576533136,
+   "tokens_per_s_user": 23.102845047106886,
+   "ttft_p99_ms": 1050.7941992418778,
+   "tpot_p50_ms": 43.284712249118755,
+   "bottleneck": "decode",
+   "wall_s": 451.17237390577793
+  }
+ },
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "00ba012be71336c14a606eb5ddbc8065573463e7",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "11f0071f20df990047426b1ff2292e6080d6a5a264b4e8ab7e0a7128ac0ef84e"
+  }
+ }
+}

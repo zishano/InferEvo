@@ -1,0 +1,4057 @@
+{
+ "study": "O008-fabric",
+ "rounds": [
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.023771757591323574
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.026103694346976614
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.03185574133848398
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.03637223905239971
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.045413162382451536
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.054425405872992445
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.07032229433757164
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.08843403549004838
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.11947675074414693
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.15563723375242655
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.22417739590588467
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.29639471060276856
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.023123201016542812
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.02544270948666631
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.030871571390958332
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.03538790186156652
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.04416377656701402
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.05317705437646263
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.06829739416616773
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.08640979805140714
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.1153814744411474
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.15154541655337417
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.21636925519785338
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.28858873911206157
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.023094319920885797
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.02537074655546665
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.028792123209782822
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.033409227329782284
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.0383752614172201
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.04741284323953825
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.056548040213747326
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.07471581782266068
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.09181858183114
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.1280353891145405
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.1646783898761618
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.2369789066673856
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.023440568134008126
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.025724977578570472
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.02922643412129441
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.03385180166539705
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.03552777960292089
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.04456652973278561
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.049018267507474525
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.0671967209569033
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.07631716673821282
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.11259586120921525
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.1336569440552578
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.2059993973688981
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.02289028376574405
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.025166590553105727
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.028400734599031915
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.03302985842324478
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.034117548288452905
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.04316949307947802
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.044726515977876885
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.06292450708553476
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.06708326491778968
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.10335481958224123
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.11517879754554876
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.18752059747847563
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.023102736295922535
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.025390781347909487
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.02889266051517296
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.033522626344351346
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.03519241372872168
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.0442329544205856
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.04857800549236288
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.06675846923962986
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.07589155847263025
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.11216755181951736
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.13323449652983435
+  },
+  {
+   "side": "decode",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.20557071437695232
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.016146249579164895
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.017349373104747354
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.02031898622790041
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.02263015611001602
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.02823795622394683
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.03279030778027013
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.042963161756842706
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.05187511311050483
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.07309018367539766
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.09132213355690161
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.1342880523111515
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.17078097741133358
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015499566513536607
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.01668620506261888
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.019468689469201023
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.02178385844400618
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.027253073262831794
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.03180504076398368
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.04171163613918791
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.0506225050165493
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.071071121484926
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.08930751251332622
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.13021282599926393
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.16670710706654723
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015218362334057146
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.016334213852928083
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.017901221062201145
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.020264151314036572
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.02304913558663879
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.027635224139344387
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.033251421540652866
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.042252844218552264
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.05366024224862343
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.07185085020201806
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.09462596994362509
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.1309936563118587
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.01564828104408995
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.016820224562763702
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.019011249758133057
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.021363750574673955
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.025293954708445074
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.02990535871101438
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.037108498894118255
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.04611034246234012
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.061168393183512665
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.07915940221994858
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.11117349684215622
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.14751917867306305
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015122355240578185
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.016249419909923346
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.01816980599862646
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.020521835263850305
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.024309746775850804
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.02892103182940361
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.0358584513786249
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.044860575412837986
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.05915361416467217
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.0771495993671305
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.10711589226770317
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.14345910580414933
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015145017039453597
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.016224929344883912
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.017741783133011464
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.020041614568885625
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.021650741762753525
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.026264865485319252
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.030329407159351
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.039372441348453045
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.047645566365191225
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.06574170482854208
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.08223518163464635
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.11849998062311186
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015459213630318786
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.01652294209964889
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.018089020099781764
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.020413860213547144
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.02117214787755713
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.025786217315595696
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02708533228595272
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.03619002911616393
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.04058245366716272
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.0587449963468934
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.0676670501029024
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.10392397029444903
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015039007662821227
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.0160965042509229
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.017561691851909866
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.019854775620908666
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.020345442648077507
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.02495603884045026
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02540989714170194
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.034536170421495406
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.03618422470252305
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.0543622539668008
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.05838981603076412
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.09462541734994782
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.015125730969295443
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.01619068883337757
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.017758825762680844
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.020104759709100202
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.020875523418988264
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.025486846458289008
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.026661355065695974
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.03576405075016563
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.04014496182912597
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.058310393141436004
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.06723357389714064
+  },
+  {
+   "side": "decode",
+   "ep": 32,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.1034899716293056
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.012145953067238383
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.012831566881883291
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.014142366945672316
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.015374250921818914
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.0182828840353432
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.020653752568836767
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02611380342800337
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.030683989462933558
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.04226151003342768
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.05137000544930218
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.07579423029922623
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.09393701444093812
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011477321609097169
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.01216692847172993
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.013376421467770837
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.01461281947354553
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.017431948673736434
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.01980303280694764
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02512872012440625
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.029699187813837527
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.041010427996012906
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.05011849281010881
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.0737746171928073
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.09191677632116173
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011193250773217693
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.011859486051169607
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.012549995777741234
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.013780680004524778
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.014953785910481623
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.017319223831696883
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02013042931981867
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.024721448698989148
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.030457526829547422
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.03955866989441569
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.051812331023615946
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.070012083040755
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011956454142682702
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.012637149802530856
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.01379700719080314
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.01503814718835002
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.01760750715621549
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.019965314447873434
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02467073906773856
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.029253261380854614
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.03899530510679426
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.04812379835423771
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.0693984625676877
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.08773944181877681
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.01128598846391579
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.01197242477954282
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.013022297965321068
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.014261836079774931
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.016757189017129335
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.019114871987307706
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02368622333276666
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.02826909209985258
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.03776037577015301
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.04689231018868798
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.06739140129553485
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.08574519292713992
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011120099157294876
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.011787264379917617
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.01231103249964554
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.013559160171043133
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.014607766631743159
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.016961819452351777
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.019446258087666392
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.024041085181119203
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.02898117963607436
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.03808989066925081
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.04879765998224129
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.06701604860949927
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011631970059486288
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.012337955026205214
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.013186941786750232
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.014458409771116058
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.016075836323758974
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.018457533655910782
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.02165821593673195
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.02625758003638524
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.03304587444392353
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.04219667100884577
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.05721752681507769
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.07544483216579503
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011060274623462147
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.011723495024872497
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.012412602057983665
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.013678612621179734
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.01522557968195347
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.017607215098426356
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.020673973247608207
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.02527331872219521
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.03181131562041
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.040961104063961695
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.05520359450238311
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.07343125596698391
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011055713741985976
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.011684440137238482
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.012171339202562102
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.013398211557269252
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.01398239771122674
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.016362302844167814
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.01799289210436731
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.022615199741248995
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.026160029936037145
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.03529026116709876
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.042888060073631454
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 32,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.061084272797588476
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011378010047533029
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.01199064433024301
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.01248851473019064
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.01368323148199014
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.01388670119550984
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.016251527235649932
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.016827360234005856
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.021442829711093882
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.023091486259281466
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.03218097014573115
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.03626739928263341
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {},
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.05447940287556617
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.010976126602166724
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.011567651959147178
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.012026613144579592
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.013241284538310541
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.013339922132350295
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.015718546102607887
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.015887233949492867
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.020514721276851965
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.021087267272274862
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.030184342711001923
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.03192887451299501
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.05012465636732363
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 8704,
+   "round_s": 0.011014737178800993
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 64,
+   "context": 32768,
+   "round_s": 0.011614817557370068
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 8704,
+   "round_s": 0.012105109645489786
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 128,
+   "context": 32768,
+   "round_s": 0.013340789031308175
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 8704,
+   "round_s": 0.0136050604458501
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 256,
+   "context": 32768,
+   "round_s": 0.01599326787294429
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 8704,
+   "round_s": 0.01646149631771403
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 512,
+   "context": 32768,
+   "round_s": 0.021086443513847083
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 8704,
+   "round_s": 0.02266327031848159
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 1024,
+   "context": 32768,
+   "round_s": 0.03174556783478197
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 8704,
+   "round_s": 0.03583029374702496
+  },
+  {
+   "side": "decode",
+   "ep": 64,
+   "pp": 1,
+   "domain": 64,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 2048,
+   "context": 32768,
+   "round_s": 0.05404417155247073
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 8,
+   "speed": {},
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.7513292457931571
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6520096134860077
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.749697361545856
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 8,
+   "speed": {
+    "compute": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5642154787452238
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 8,
+   "speed": {
+    "memory": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6971611029946647
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 16,
+   "speed": {},
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.7492384329576011
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6497875846682293
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.7487740996703004
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 16,
+   "speed": {
+    "compute": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.562125165909668
+  },
+  {
+   "side": "prefill",
+   "ep": 4,
+   "pp": 4,
+   "domain": 16,
+   "speed": {
+    "memory": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6950695324391087
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 8,
+   "speed": {},
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6570672579675793
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5497681929943561
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6554472180612743
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 8,
+   "speed": {
+    "compute": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5361318342057301
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 8,
+   "speed": {
+    "memory": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6029226305722704
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 16,
+   "speed": {},
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.654976445132023
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5475461641765773
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6545239561857187
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 16,
+   "speed": {
+    "compute": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5340415213701742
+  },
+  {
+   "side": "prefill",
+   "ep": 8,
+   "pp": 2,
+   "domain": 16,
+   "speed": {
+    "memory": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6008310600167144
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {},
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.9769862309563525
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.8822329770129718
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.7584886154596747
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "compute": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.8815695863813263
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 8,
+   "speed": {
+    "memory": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.9225844101239697
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {},
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.6313501383183124
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_up": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5018524509871382
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "scale_out": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.630937102023412
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "compute": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5362558890662689
+  },
+  {
+   "side": "prefill",
+   "ep": 16,
+   "pp": 1,
+   "domain": 16,
+   "speed": {
+    "memory": 2.0
+   },
+   "batch": 8192,
+   "context": 0,
+   "round_s": 0.5772689048215291
+  }
+ ],
+ "prefill_stage_fraction": {
+  "4x4": 0.25806451612903225,
+  "8x2": 0.5053763440860215,
+  "16x1": 1.0
+ },
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "00ba012be71336c14a606eb5ddbc8065573463e7",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "da911a0899b313000a901559c0f0353bc65dc204c1b72b7db6bf13ce7800db04"
+  }
+ }
+}

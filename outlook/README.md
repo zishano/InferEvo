@@ -83,8 +83,10 @@ Tier-3 搜索最优：P5 × PP4×EP4（budget 8192，chunking 4，rank dispatch�
 | [O003](O003_hbm_capacity_bw4/run.py) | 容量不受限 + 带宽 ×4，Tier-3 搜索 | `O003_hbm_capacity_bw4/{ledger.jsonl,summary.json}` |
 | [O004](O004_bottleneck/run.py) | 三个最优解的单轮瓶颈 | `O004_bottleneck/result-*.json` |
 | [O005](O005_next_limit/run.py) | 算力 ×2 / 网络 ×2 的系统级确认 | `O005_next_limit/result-*.json` |
-| [O008](O008_explorer/explorer.html) | **交互探索器**（单文件，离线打开）：调硬件 / 重叠度 / 负载 / EP，看瓶颈、优化价值、迁移路径、相图 | 模型 `O008_explorer/model.json`（`fit.py` 拟合 `generate.py` 的 333 个引擎单轮 + O007） |
+| [O008](O008_explorer/explorer.html) | **交互探索器**（单文件，离线打开）：调 算 / 读 / 存 / 域内（scale-up）/ 域间（scale-out）/ NVLink 域大小 / 重叠度 / 负载 / EP，看瓶颈、优化价值、迁移路径、相图 | 模型 `O008_explorer/model.json`：`fit.py` 拟合 `generate.py` 与 `generate_fabric.py` 的引擎单轮（decode 664 轮、prefill 39 轮）；系统容量与 16 个 Tier-3 结果相差 −0.5..+4.0 % |
 | [O009](O009_single_lever/run.py) | H200 上单项资源 ×2 的 Tier-3 核实 | 算力 +20.3 %、互联 +15.8 %、HBM 带宽 +8.1 %（`O009_single_lever/result-*.json`） |
+| [O010](O010_interconnect_split/run.py) | 互联拆成 scale-up 带宽 / scale-out 带宽 / NVLink 域大小，H200 上 Tier-3（P:D 固定 64:64） | scale-up ×2 +14.2 %；scale-out ×2、域 16/32/64 均 +0.5 %（decode 变快，系统仍卡在 prefill） |
+| [O011](O011_domain_rebalance/run.py) | NVLink 域 32 卡 + 把 GPU 挪给 prefill（P6:D1×EP32） | 25.97 req/s（+22.5 %）；H200 同配比 12.44；b1280 在 H200 显存上溢出（工作区） |
 | [O007](O007_resource_map/run.py) | 总图：每 token 的 算 / 读 / 运 / 存，分别调 batch、上下文、EP 宽度 | `O007_resource_map/result-*.json`，图 `resource_map.png` |
 | [O006](O006_decode_economics/run.py) | decode 经济学：batch（8–8192）× 上下文（8K/32K/128K）下的吞吐、H200 容量上限、各资源弹性 | `O006_decode_economics/result-*.json`，图 `decode_economics.png` |
 

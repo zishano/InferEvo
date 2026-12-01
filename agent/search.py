@@ -117,7 +117,8 @@ def tier3_cfg(pb: Problem, dep: Deployment) -> dict:
     """Tier-3 config, with the hypothetical scenario applied (D31)."""
     sc = hypothetical.get(pb.scenario)
     cfg = tier3_config(tier2_config(dep), retention=dep.kv_retention, efficiency=sc.efficiency() if sc else None,
-                       unlimited_hbm=bool(sc and sc.unlimited_memory))
+                       unlimited_hbm=bool(sc and sc.unlimited_memory), fabric=sc.fabric() if sc else None,
+                       domain=sc.domain if sc else 8)
     return hypothetical.apply_system(cfg, sc) if sc else cfg
 
 

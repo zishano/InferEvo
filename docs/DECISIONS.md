@@ -373,3 +373,15 @@ with unlimited capacity (unchanged, it is not memory-bound) and 21.18 under
 pure dilation x2 (−0.1 %; TPOT 33.5 vs 35.1 ms). Deployments the Tier-2
 launcher rejects for memory stay excluded (launcher memory is the preset's).
 
+Amendment to D31 (2026-12-01, user: split the interconnect into scale-up
+and scale-out): scenarios may scale NVLink ("scale_up") and InfiniBand +
+GPU-NIC PCIe + P/D links ("scale_out") separately and set the NVLink domain
+size (NVSwitches of consecutive nodes joined by bridges in the worker's
+topology; RoofLang routes by least sum of 1 / bandwidth, so in-domain
+traffic moves to NVLink). Applied by adapters/hypothetical_worker.py on the
+built hardware graph (cost model unchanged). Checks: default arguments give
+bit-identical rounds; scale_up = scale_out = 0.5 equals the network derate
+0.5 exactly. Decode memory has two checks (scheduler: weights + KV <= 0.9 x
+memory; worker: + KV at the longest context + activation arena, ~464 MB x
+batch / EP): the explorer uses both (O011: EP32 b1280 overflowed).
+

@@ -37,19 +37,39 @@ def _layout_digest(runner: dict, ratio: float, extra: dict | None = None) -> str
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
 
 
+BRIDGE_GBS = 8 * 450.0          # per joined NVSwitch pair: never below the GPUs' NVLink edges
+
+
+def _domain_links(topology: dict, domain: int) -> dict:
+    """Join the NVSwitches of each group of domain / 8 consecutive nodes (all pairs)."""
+    links = list(topology.get("links", []))
+    for cl in topology["clusters"]:
+        n, k = cl.get("n_nodes", 1), domain // 8
+        for g0 in range(0, n, k):
+            group = list(range(g0, min(n, g0 + k)))
+            links += [{"src": f"{cl['id']}/n{a}-nvswitch", "dst": f"{cl['id']}/n{b}-nvswitch",
+                       "bandwidth_gbs": BRIDGE_GBS, "latency_us": 0.5} for i, a in enumerate(group) for b in group[i + 1:]]
+    return {**topology, "links": links}
+
+
 def tier3_config(tier2: dict, retention: bool = False, ratio: float = RATIO, efficiency: dict | None = None,
-                 unlimited_hbm: bool = False) -> dict:
+                 unlimited_hbm: bool = False, fabric: dict | None = None, domain: int = 8) -> dict:
     """`efficiency` (hypothetical scenarios, adapters.hypothetical) derates
     the round graphs' hardware; it is part of the layout, hence of the cache.
     `unlimited_hbm` runs the worker through adapters/hypothetical_worker.py
     (no HBM capacity checks; same round times); its cache is kept apart and
-    seeded from the layout's regular cache (identical entries)."""
+    seeded from the layout's regular cache (identical entries). `fabric`
+    (scale_up / scale_out factors in (0, 1]) and `domain` (GPUs per NVLink
+    domain) run the same worker with those edits (D31 amendment)."""
     enable_bridge_imports()
     from rooflang_bridge.kimi_k3_shared import describe
 
     def runner(stage, rooflang, pp, fractions):
         if efficiency:
             rooflang = {**rooflang, "hardware": {**rooflang["hardware"], "efficiency": dict(efficiency)}}
+        if domain != 8:
+            hw = rooflang["hardware"]
+            rooflang = {**rooflang, "hardware": {**hw, "topology": _domain_links(hw["topology"], domain)}}
         meta = describe({"tp": rooflang["tp"], "ep": rooflang["ep"], "pp": pp,
                          "expert_tp": rooflang.get("expert_tp", 1)})
         worker_init = {
@@ -60,14 +80,22 @@ def tier3_config(tier2: dict, retention: bool = False, ratio: float = RATIO, eff
         }
         CACHE.mkdir(parents=True, exist_ok=True)
         path = CACHE / f"{stage}-{_layout_digest(rooflang, ratio)}.jsonl"
-        if unlimited_hbm:
+        worker = str(ROOT / "adapters" / "hypothetical_worker.py")
+        if unlimited_hbm and not fabric and domain == 8:          # legacy form: same cache identity as before
             seed = path
             path = CACHE / f"{stage}-{_layout_digest(rooflang, ratio, {'hbm': 'unlimited'})}.jsonl"
             if seed.exists() and not path.exists():
                 part = path.with_name(f"{path.name}.{os.getpid()}.part")
                 shutil.copy(seed, part)
                 os.replace(part, path)
-            rooflang = {**rooflang, "command": [rooflang["command"][0], str(ROOT / "adapters" / "hypothetical_worker.py")]}
+            rooflang = {**rooflang, "command": [rooflang["command"][0], worker]}
+        elif fabric or domain != 8:
+            f = fabric or {}
+            args = ["--capacity", "unlimited" if unlimited_hbm else "h200",
+                    "--scale-up", repr(float(f.get("scale_up", 1.0))), "--scale-out", repr(float(f.get("scale_out", 1.0))),
+                    "--domain", str(domain)]
+            path = CACHE / f"{stage}-{_layout_digest(rooflang, ratio, {'worker': args})}.jsonl"
+            rooflang = {**rooflang, "command": [rooflang["command"][0], worker, *args]}
         return {**rooflang, "shared_execution": False,
                 "round_cache": {"worker_init": worker_init, "ratio": ratio,
                                 **({"stage_fractions": fractions} if pp > 1 else {}), "path": str(path)}}

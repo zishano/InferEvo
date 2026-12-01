@@ -1,0 +1,308 @@
+{
+ "study": "O010",
+ "results": {
+  "h200": {
+   "PP4xEP4 + D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 21.201250928605376,
+    "service_rps": 21.201250928605376,
+    "tokens_per_s_gpu": 164.3118842698946,
+    "tokens_per_s_user": 28.4760163497064,
+    "ttft_p99_ms": 3584.219752813482,
+    "tpot_p50_ms": 35.117271591618206,
+    "bottleneck": "prefill",
+    "wall_s": 2213.069246263709
+   },
+   "PP4xEP4 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 21.201250928605376,
+    "service_rps": 21.201250928605376,
+    "tokens_per_s_gpu": 164.3118842698946,
+    "tokens_per_s_user": 28.4760163497064,
+    "ttft_p99_ms": 3584.219752813482,
+    "tpot_p50_ms": 35.117271591618206,
+    "bottleneck": "prefill",
+    "wall_s": 2145.6923413700424
+   },
+   "PP4xEP4 + D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 21.232142499759664,
+    "service_rps": 21.232142499759664,
+    "tokens_per_s_gpu": 165.42733842157514,
+    "tokens_per_s_user": 33.2220991956092,
+    "ttft_p99_ms": 3584.219752813482,
+    "tpot_p50_ms": 30.100445914391976,
+    "bottleneck": "prefill",
+    "wall_s": 2162.2879460263066
+   },
+   "PP1xEP16 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep16-32-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 3.965872242800083,
+    "service_rps": 3.965872242800083,
+    "tokens_per_s_gpu": 30.946740303024807,
+    "tokens_per_s_user": 79.80722770660921,
+    "ttft_p99_ms": 7395.188650492287,
+    "tpot_p50_ms": 12.530193426543311,
+    "bottleneck": "prefill",
+    "wall_s": 2167.0115683120675
+   }
+  },
+  "scaleup2": {
+   "PP4xEP4 + D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 23.914509952887926,
+    "service_rps": 23.914509952887926,
+    "tokens_per_s_gpu": 184.04942287052663,
+    "tokens_per_s_user": 25.2377040449371,
+    "ttft_p99_ms": 2270.326919650472,
+    "tpot_p50_ms": 39.62325567410751,
+    "bottleneck": "decode",
+    "wall_s": 1876.3255564258434
+   },
+   "PP4xEP4 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 24.250227803482307,
+    "service_rps": 24.250227803482307,
+    "tokens_per_s_gpu": 184.78439505318792,
+    "tokens_per_s_user": 24.039563353827862,
+    "ttft_p99_ms": 5173.886794200939,
+    "tpot_p50_ms": 41.598093329792874,
+    "bottleneck": "prefill",
+    "wall_s": 1876.1084250318818
+   },
+   "PP4xEP4 + D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 24.160144433461085,
+    "service_rps": 24.160144433461085,
+    "tokens_per_s_gpu": 184.32849962510136,
+    "tokens_per_s_user": 26.517840819319993,
+    "ttft_p99_ms": 5173.886794200939,
+    "tpot_p50_ms": 37.71046092378057,
+    "bottleneck": "prefill",
+    "wall_s": 2732.1440493552946
+   },
+   "PP1xEP16 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep16-32-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 4.226355623913869,
+    "service_rps": 4.226355623913869,
+    "tokens_per_s_gpu": 33.39983140755219,
+    "tokens_per_s_user": 82.75514272040586,
+    "ttft_p99_ms": 6335.90779839642,
+    "tpot_p50_ms": 12.083841162338045,
+    "bottleneck": "prefill",
+    "wall_s": 1522.050952992402
+   }
+  },
+  "scaleout2": {
+   "PP4xEP4 + D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 21.33869594701877,
+    "service_rps": 21.33869594701877,
+    "tokens_per_s_gpu": 168.6836181421277,
+    "tokens_per_s_user": 44.623035318889485,
+    "ttft_p99_ms": 3349.6728829391313,
+    "tpot_p50_ms": 22.409950216378213,
+    "bottleneck": "prefill",
+    "wall_s": 1616.532198080793
+   },
+   "PP4xEP4 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 21.33869594701877,
+    "service_rps": 21.33869594701877,
+    "tokens_per_s_gpu": 168.6836181421277,
+    "tokens_per_s_user": 44.623035318889485,
+    "ttft_p99_ms": 3349.6728829391313,
+    "tpot_p50_ms": 22.409950216378213,
+    "bottleneck": "prefill",
+    "wall_s": 1720.9052239619195
+   },
+   "PP4xEP4 + D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 21.33950376828568,
+    "service_rps": 21.33950376828568,
+    "tokens_per_s_gpu": 169.18717269642661,
+    "tokens_per_s_user": 57.99307209868243,
+    "ttft_p99_ms": 3349.6728829391313,
+    "tpot_p50_ms": 17.243438980062574,
+    "bottleneck": "prefill",
+    "wall_s": 1401.828292937018
+   },
+   "PP1xEP16 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep16-32-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 4.828978136638815,
+    "service_rps": 4.828978136638815,
+    "tokens_per_s_gpu": 38.621982049640415,
+    "tokens_per_s_user": 80.28227328645737,
+    "ttft_p99_ms": 4779.954326506413,
+    "tpot_p50_ms": 12.456049873324746,
+    "bottleneck": "prefill",
+    "wall_s": 1357.1188937807456
+   }
+  },
+  "domain16": {
+   "PP4xEP4 + D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 21.302793454471956,
+    "service_rps": 21.302793454471956,
+    "tokens_per_s_gpu": 167.55560465118964,
+    "tokens_per_s_user": 37.00339446146903,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 27.024547735513348,
+    "bottleneck": "prefill",
+    "wall_s": 1981.3883450529538
+   },
+   "PP4xEP4 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 21.302793454471956,
+    "service_rps": 21.302793454471956,
+    "tokens_per_s_gpu": 167.55560465118964,
+    "tokens_per_s_user": 37.00339446146903,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 27.024547735513348,
+    "bottleneck": "prefill",
+    "wall_s": 1975.0825268048793
+   },
+   "PP4xEP4 + D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 21.343585391529018,
+    "service_rps": 21.343585391529018,
+    "tokens_per_s_gpu": 167.7393076108895,
+    "tokens_per_s_user": 39.101508595275476,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 25.574460830926284,
+    "bottleneck": "prefill",
+    "wall_s": 2514.7625237382017
+   },
+   "PP1xEP16 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep16-32-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 6.179107526777493,
+    "service_rps": 6.179107526777493,
+    "tokens_per_s_gpu": 48.95690551565178,
+    "tokens_per_s_user": 70.24272216672975,
+    "ttft_p99_ms": 5101.814308296866,
+    "tpot_p50_ms": 14.236350317209759,
+    "bottleneck": "prefill",
+    "wall_s": 1319.511272343807
+   }
+  },
+  "domain32": {
+   "PP4xEP4 + D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 21.345723384656488,
+    "service_rps": 21.345723384656488,
+    "tokens_per_s_gpu": 169.3411085593405,
+    "tokens_per_s_user": 49.204807990976455,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 20.323217198274353,
+    "bottleneck": "prefill",
+    "wall_s": 1684.2872029691935
+   },
+   "PP4xEP4 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 21.345723384656488,
+    "service_rps": 21.345723384656488,
+    "tokens_per_s_gpu": 169.3411085593405,
+    "tokens_per_s_user": 49.204807990976455,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 20.323217198274353,
+    "bottleneck": "prefill",
+    "wall_s": 1379.996513331309
+   },
+   "PP4xEP4 + D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 21.345723384656488,
+    "service_rps": 21.345723384656488,
+    "tokens_per_s_gpu": 169.00382935118068,
+    "tokens_per_s_user": 51.031767548287405,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 19.59563715001205,
+    "bottleneck": "prefill",
+    "wall_s": 1404.6935624070466
+   },
+   "PP1xEP16 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep16-32-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 6.179107526777493,
+    "service_rps": 6.179107526777493,
+    "tokens_per_s_gpu": 48.95737910241653,
+    "tokens_per_s_user": 71.3069719081087,
+    "ttft_p99_ms": 5101.814308296866,
+    "tpot_p50_ms": 14.023874149202017,
+    "bottleneck": "prefill",
+    "wall_s": 1363.2142112399451
+   }
+  },
+  "domain64": {
+   "PP4xEP4 + D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 21.345723384656488,
+    "service_rps": 21.345723384656488,
+    "tokens_per_s_gpu": 169.3411085593405,
+    "tokens_per_s_user": 49.204807990976455,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 20.323217198274353,
+    "bottleneck": "prefill",
+    "wall_s": 1170.2127388920635
+   },
+   "PP4xEP4 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 21.345723384656488,
+    "service_rps": 21.345723384656488,
+    "tokens_per_s_gpu": 169.3411085593405,
+    "tokens_per_s_user": 49.204807990976455,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 20.323217198274353,
+    "bottleneck": "prefill",
+    "wall_s": 1162.649689547252
+   },
+   "PP4xEP4 + D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 21.345723384656488,
+    "service_rps": 21.345723384656488,
+    "tokens_per_s_gpu": 169.58974428826727,
+    "tokens_per_s_user": 69.0951685575321,
+    "ttft_p99_ms": 3294.3560710585302,
+    "tpot_p50_ms": 14.472791960372017,
+    "bottleneck": "prefill",
+    "wall_s": 1247.2859276132658
+   },
+   "PP1xEP16 + D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep16-32-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 6.179107526777493,
+    "service_rps": 6.179107526777493,
+    "tokens_per_s_gpu": 48.95737910241653,
+    "tokens_per_s_user": 71.3069719081087,
+    "ttft_p99_ms": 5101.814308296866,
+    "tpot_p50_ms": 14.023874149202017,
+    "bottleneck": "prefill",
+    "wall_s": 597.7308276789263
+   }
+  }
+ },
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "00ba012be71336c14a606eb5ddbc8065573463e7",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "faa054ef712518b72f79dd42d022f1f80434bd837a1f901ab02d5eec6267df13"
+  }
+ }
+}

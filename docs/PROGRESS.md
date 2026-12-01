@@ -493,6 +493,14 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   lever x2, P4): compute +20.3 %, network +15.8 %, HBM bandwidth +8.1 %;
   ANALYSIS.md corrected: compute first today (8K/1K), interconnect is the
   next bottleneck after either compute or HBM upgrades.
+- Interconnect split (user): scale-up (NVLink) vs scale-out (IB + PCIe) vs
+  NVLink domain size. Rounds: prefill depends on scale-up (+34 % at half
+  rate), decode on scale-out (+44 %); domain 8 -> 32 cuts the EP32 decode
+  round 37 %. Tier-3 (O010, P:D 64:64): scale-up x2 +14.2 %, scale-out x2
+  and domains +0.5 % (prefill-bound); O011 (domain 32, P6:D1 x EP32 b1200):
+  25.97 req/s (+22.5 %), on a par with compute x2 (+20.3 %). Explorer
+  rebuilt with six levers (domain as a threshold lever), workspace-aware
+  memory; model vs 16 Tier-3 results -0.5..+4.0 %. ANALYSIS.md 5.4.
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

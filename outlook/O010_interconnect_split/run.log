@@ -1,0 +1,36 @@
+
+h200: best 21.23 req/s (+0.0% vs H200)
+  PP4xEP4 + D2xEP32 b512      21.20 req/s   164.3 tok/s/GPU   28.5 tok/s/user  TPOT 35.1 ms  prefill
+  PP4xEP4 + D2xEP32 b1024     21.20 req/s   164.3 tok/s/GPU   28.5 tok/s/user  TPOT 35.1 ms  prefill
+  PP4xEP4 + D1xEP64 b2048     21.23 req/s   165.4 tok/s/GPU   33.2 tok/s/user  TPOT 30.1 ms  prefill
+  PP1xEP16 + D2xEP32 b1024     3.97 req/s    30.9 tok/s/GPU   79.8 tok/s/user  TPOT 12.5 ms  prefill
+
+scaleup2: best 24.25 req/s (+14.2% vs H200)
+  PP4xEP4 + D2xEP32 b512      23.91 req/s   184.0 tok/s/GPU   25.2 tok/s/user  TPOT 39.6 ms  decode
+  PP4xEP4 + D2xEP32 b1024     24.25 req/s   184.8 tok/s/GPU   24.0 tok/s/user  TPOT 41.6 ms  prefill
+  PP4xEP4 + D1xEP64 b2048     24.16 req/s   184.3 tok/s/GPU   26.5 tok/s/user  TPOT 37.7 ms  prefill
+  PP1xEP16 + D2xEP32 b1024     4.23 req/s    33.4 tok/s/GPU   82.8 tok/s/user  TPOT 12.1 ms  prefill
+
+scaleout2: best 21.34 req/s (+0.5% vs H200)
+  PP4xEP4 + D2xEP32 b512      21.34 req/s   168.7 tok/s/GPU   44.6 tok/s/user  TPOT 22.4 ms  prefill
+  PP4xEP4 + D2xEP32 b1024     21.34 req/s   168.7 tok/s/GPU   44.6 tok/s/user  TPOT 22.4 ms  prefill
+  PP4xEP4 + D1xEP64 b2048     21.34 req/s   169.2 tok/s/GPU   58.0 tok/s/user  TPOT 17.2 ms  prefill
+  PP1xEP16 + D2xEP32 b1024     4.83 req/s    38.6 tok/s/GPU   80.3 tok/s/user  TPOT 12.5 ms  prefill
+
+domain16: best 21.34 req/s (+0.5% vs H200)
+  PP4xEP4 + D2xEP32 b512      21.30 req/s   167.6 tok/s/GPU   37.0 tok/s/user  TPOT 27.0 ms  prefill
+  PP4xEP4 + D2xEP32 b1024     21.30 req/s   167.6 tok/s/GPU   37.0 tok/s/user  TPOT 27.0 ms  prefill
+  PP4xEP4 + D1xEP64 b2048     21.34 req/s   167.7 tok/s/GPU   39.1 tok/s/user  TPOT 25.6 ms  prefill
+  PP1xEP16 + D2xEP32 b1024     6.18 req/s    49.0 tok/s/GPU   70.2 tok/s/user  TPOT 14.2 ms  prefill
+
+domain32: best 21.35 req/s (+0.5% vs H200)
+  PP4xEP4 + D2xEP32 b512      21.35 req/s   169.3 tok/s/GPU   49.2 tok/s/user  TPOT 20.3 ms  prefill
+  PP4xEP4 + D2xEP32 b1024     21.35 req/s   169.3 tok/s/GPU   49.2 tok/s/user  TPOT 20.3 ms  prefill
+  PP4xEP4 + D1xEP64 b2048     21.35 req/s   169.0 tok/s/GPU   51.0 tok/s/user  TPOT 19.6 ms  prefill
+  PP1xEP16 + D2xEP32 b1024     6.18 req/s    49.0 tok/s/GPU   71.3 tok/s/user  TPOT 14.0 ms  prefill
+
+domain64: best 21.35 req/s (+0.5% vs H200)
+  PP4xEP4 + D2xEP32 b512      21.35 req/s   169.3 tok/s/GPU   49.2 tok/s/user  TPOT 20.3 ms  prefill
+  PP4xEP4 + D2xEP32 b1024     21.35 req/s   169.3 tok/s/GPU   49.2 tok/s/user  TPOT 20.3 ms  prefill
+  PP4xEP4 + D1xEP64 b2048     21.35 req/s   169.6 tok/s/GPU   69.1 tok/s/user  TPOT 14.5 ms  prefill
+  PP1xEP16 + D2xEP32 b1024     6.18 req/s    49.0 tok/s/GPU   71.3 tok/s/user  TPOT 14.0 ms  prefill

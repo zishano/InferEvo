@@ -1,0 +1,52 @@
+Traceback (most recent call last):
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/outlook/O011_domain_rebalance/run.py", line 54, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/outlook/O011_domain_rebalance/run.py", line 43, in main
+    res = dict(pool.map(score, JOBS))
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/outlook/O011_domain_rebalance/run.py", line 37, in score
+    e = search.evaluate(search.Problem(hardware="h200", duration=300.0, tier=3, scenario=scen), dep(b))
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/agent/search.py", line 206, in evaluate
+    return _evaluate(pb, dep, speedup)
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/agent/search.py", line 218, in _evaluate
+    prewarm(tier3_cfg(pb, dep), pb.isl, pb.osl)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/adapters/tier3_engine.py", line 157, in prewarm
+    for path, n in pool.map(price, jobs):
+                   ~~~~~~~~^^^^^^^^^^^^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/home/ai_lab/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/adapters/tier3_engine.py", line 152, in price
+    raise RuntimeError(f"price-rounds exit {out.returncode}:\n{out.stderr[-4000:]}")
+RuntimeError: price-rounds exit 1:
+Error: Rooflang: "ValueError: OOM on cluster/n12-hbm3e-0: Kimi state and workspace exceed capacity"
+
+evaluation of h200-p6x4-d1x4-ep4-32-pp4-1-b8192-1280-m32-1280-mc8-1-rdp
