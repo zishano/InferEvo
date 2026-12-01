@@ -1,0 +1,71 @@
+{
+ "study": "O001",
+ "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+ "round": {
+  "peak_s": 0.7513292457931571,
+  "all_half_s": 1.5017288250117125,
+  "ratio": 1.9987626375789216
+ },
+ "capacity": {
+  "h200": {
+   "capacity_rps": 21.201250928605376,
+   "probe_capacity_rps": 21.434680384852847,
+   "service_rps": 21.201250928605376,
+   "tokens_per_s_gpu": 164.3118842698946,
+   "tokens_per_s_user": 28.4760163497064,
+   "ttft_p99_ms": 3584.219752813482,
+   "tpot_p50_ms": 35.117271591618206,
+   "bottleneck": "prefill",
+   "wall_s": 198.73652300797403
+  },
+  "hbm-capacity": {
+   "capacity_rps": 21.201250928605376,
+   "probe_capacity_rps": 21.434680384852847,
+   "service_rps": 21.201250928605376,
+   "tokens_per_s_gpu": 164.3118842698946,
+   "tokens_per_s_user": 28.4760163497064,
+   "ttft_p99_ms": 3584.219752813482,
+   "tpot_p50_ms": 35.117271591618206,
+   "bottleneck": "prefill",
+   "wall_s": 157.95796576375142
+  },
+  "dilate2-check": {
+   "capacity_rps": 21.176445349251452,
+   "probe_capacity_rps": 21.434680384852847,
+   "service_rps": 21.176445349251452,
+   "tokens_per_s_gpu": 164.34818115837717,
+   "tokens_per_s_user": 29.834708704738652,
+   "ttft_p99_ms": 3516.1591612994416,
+   "tpot_p50_ms": 33.51800783096534,
+   "bottleneck": "prefill",
+   "wall_s": 253.44141589011997
+  }
+ },
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "e62e45a0842fe05394324fe02780ca28f12bcb8b",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "216be1fa78020ea4dcff2fed283d7df4c9c513932fe30b613fe24b71fb3d57c5"
+  }
+ }
+}

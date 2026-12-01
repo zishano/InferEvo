@@ -1,0 +1,20 @@
+
+h200: best 21.23 req/s (+0.0% vs H200)
+  D2xEP32 b512    21.20 req/s   164.3 tok/s/GPU   28.5 tok/s/user  TPOT 35.1 ms  prefill
+  D2xEP32 b1024   21.20 req/s   164.3 tok/s/GPU   28.5 tok/s/user  TPOT 35.1 ms  prefill
+  D1xEP64 b2048   21.23 req/s   165.4 tok/s/GPU   33.2 tok/s/user  TPOT 30.1 ms  prefill
+
+compute2: best 25.54 req/s (+20.3% vs H200)
+  D2xEP32 b512    23.70 req/s   183.0 tok/s/GPU   25.3 tok/s/user  TPOT 39.6 ms  decode
+  D2xEP32 b1024   25.54 req/s   194.9 tok/s/GPU   21.1 tok/s/user  TPOT 47.3 ms  decode
+  D1xEP64 b2048   25.32 req/s   192.6 tok/s/GPU   22.3 tok/s/user  TPOT 44.8 ms  decode
+
+hbm-bw2: best 22.95 req/s (+8.1% vs H200)
+  D2xEP32 b512    22.95 req/s   181.4 tok/s/GPU   67.9 tok/s/user  TPOT 14.7 ms  prefill
+  D2xEP32 b1024   22.95 req/s   181.4 tok/s/GPU   67.9 tok/s/user  TPOT 14.7 ms  prefill
+  D1xEP64 b2048   22.95 req/s   181.5 tok/s/GPU   74.1 tok/s/user  TPOT 13.5 ms  prefill
+
+network2: best 24.59 req/s (+15.8% vs H200)
+  D2xEP32 b512    24.58 req/s   193.3 tok/s/GPU   40.5 tok/s/user  TPOT 24.7 ms  prefill
+  D2xEP32 b1024   24.58 req/s   193.3 tok/s/GPU   40.5 tok/s/user  TPOT 24.7 ms  prefill
+  D1xEP64 b2048   24.59 req/s   194.1 tok/s/GPU   52.8 tok/s/user  TPOT 18.9 ms  prefill

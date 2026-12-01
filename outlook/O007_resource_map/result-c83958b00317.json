@@ -1,0 +1,400 @@
+{
+ "study": "O007",
+ "points": [
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 64,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 6745.922783333681,
+    "network": 798.0851200000251,
+    "compute": 259.50530848777623
+   },
+   "actual_per_token_gpu_us": 8073.124789582447,
+   "round_s": 0.016146249579164895,
+   "tokens_per_s_user": 61.93388719138834,
+   "tokens_per_s_gpu": 123.86777438277667,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 2.83410432,
+    "total": 76.417599968
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 128,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 4103.694171666533,
+    "network": 795.8630400000111,
+    "compute": 258.8250865482067
+   },
+   "actual_per_token_gpu_us": 5079.746556975103,
+   "round_s": 0.02031898622790041,
+   "tokens_per_s_user": 49.21505378190964,
+   "tokens_per_s_gpu": 196.86021512763855,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 5.66820864,
+    "total": 79.251704288
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 256,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 2412.8941058331693,
+    "network": 795.5942400000048,
+    "compute": 257.840020627529
+   },
+   "actual_per_token_gpu_us": 3529.744527993354,
+   "round_s": 0.02823795622394683,
+   "tokens_per_s_user": 35.41332779430981,
+   "tokens_per_s_gpu": 283.30662235447846,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 11.33641728,
+    "total": 84.919912928
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 1470.5972729165708,
+    "network": 793.9456000000014,
+    "compute": 257.6479134337407
+   },
+   "actual_per_token_gpu_us": 2685.197609802669,
+   "round_s": 0.042963161756842706,
+   "tokens_per_s_user": 23.275754369747492,
+   "tokens_per_s_gpu": 372.4120699159599,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 22.67283456,
+    "total": 96.256330208
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 1024,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 995.3431231250212,
+    "network": 793.757440000001,
+    "compute": 257.1632272347096
+   },
+   "actual_per_token_gpu_us": 2284.0682398561767,
+   "round_s": 0.07309018367539766,
+   "tokens_per_s_user": 13.681727828748125,
+   "tokens_per_s_gpu": 437.81529051994,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 45.34566912,
+    "total": 118.929164768
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 2048,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 757.6491948958317,
+    "network": 792.8121600000007,
+    "compute": 256.62654807427515
+   },
+   "actual_per_token_gpu_us": 2098.2508173617425,
+   "round_s": 0.1342880523111515,
+   "tokens_per_s_user": 7.446678857795589,
+   "tokens_per_s_gpu": 476.5874468989177,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 90.69133824,
+    "total": 164.274833888
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 4096,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 638.8351707812328,
+    "network": 792.8278399999991,
+    "compute": 256.4632137333499
+   },
+   "actual_per_token_gpu_us": 2044.3055222222374,
+   "round_s": 0.2616711068444464,
+   "tokens_per_s_user": 3.8215912030152506,
+   "tokens_per_s_gpu": 489.1636739859521,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 181.38267648,
+    "total": 254.966172128
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "batch",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 8192,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 579.4182620572781,
+    "network": 792.4173599999993,
+    "compute": 256.3090785243895
+   },
+   "actual_per_token_gpu_us": 2010.3289568313542,
+   "round_s": 0.5146442129488267,
+   "tokens_per_s_user": 1.9430899538735014,
+   "tokens_per_s_gpu": 497.43102819161635,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 362.76535296,
+    "total": 436.348848608
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "context",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 2048,
+   "per_token_gpu_us": {
+    "HBM read": 1317.1646862499422,
+    "network": 792.8972800000021,
+    "compute": 224.01989831499404
+   },
+   "actual_per_token_gpu_us": 2522.0648598199346,
+   "round_s": 0.04035303775711895,
+   "tokens_per_s_user": 24.78128179640164,
+   "tokens_per_s_gpu": 396.50050874242623,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 10.895228928,
+    "total": 84.478724576
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "context",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 1470.5972729165708,
+    "network": 793.9456000000014,
+    "compute": 257.6479134337407
+   },
+   "actual_per_token_gpu_us": 2685.197609802669,
+   "round_s": 0.042963161756842706,
+   "tokens_per_s_user": 23.275754369747492,
+   "tokens_per_s_gpu": 372.4120699159599,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 22.67283456,
+    "total": 96.256330208
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "context",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 32768,
+   "per_token_gpu_us": {
+    "HBM read": 2024.9802062498507,
+    "network": 791.8848000000015,
+    "compute": 379.23035380179135
+   },
+   "actual_per_token_gpu_us": 3242.1945694065516,
+   "round_s": 0.05187511311050483,
+   "tokens_per_s_user": 19.27706640118145,
+   "tokens_per_s_gpu": 308.4330624189032,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 65.253408768,
+    "total": 138.836904416
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "context",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 65536,
+   "per_token_gpu_us": {
+    "HBM read": 2779.8956729165157,
+    "network": 794.2502400000022,
+    "compute": 544.8352755196435
+   },
+   "actual_per_token_gpu_us": 4023.4595731033237,
+   "round_s": 0.06437535316965318,
+   "tokens_per_s_user": 15.533895361546605,
+   "tokens_per_s_gpu": 248.54232578474569,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 123.235467264,
+    "total": 196.818962912
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "context",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 131072,
+   "per_token_gpu_us": {
+    "HBM read": 4289.916472916562,
+    "network": 793.2019200000034,
+    "compute": 877.2122760734635
+   },
+   "actual_per_token_gpu_us": 5571.836890165155,
+   "round_s": 0.08914939024264247,
+   "tokens_per_s_user": 11.217126637414442,
+   "tokens_per_s_gpu": 179.47402619863107,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 239.199584256,
+    "total": 312.783079904
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "ep",
+   "ep": 16,
+   "gpus": 16,
+   "batch": 256,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 2048.594019583159,
+    "network": 527.8873600000015,
+    "compute": 256.875403463236
+   },
+   "actual_per_token_gpu_us": 2838.322648903221,
+   "round_s": 0.045413162382451536,
+   "tokens_per_s_user": 22.020047658835097,
+   "tokens_per_s_gpu": 352.32076254136155,
+   "hbm_gb_per_gpu": {
+    "weights": 118.785247712,
+    "kv_state": 22.67283456,
+    "total": 141.458082272
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": false
+  },
+  {
+   "knob": "ep",
+   "ep": 32,
+   "gpus": 32,
+   "batch": 512,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 1470.5972729165708,
+    "network": 793.9456000000014,
+    "compute": 257.6479134337407
+   },
+   "actual_per_token_gpu_us": 2685.197609802669,
+   "round_s": 0.042963161756842706,
+   "tokens_per_s_user": 23.275754369747492,
+   "tokens_per_s_gpu": 372.4120699159599,
+   "hbm_gb_per_gpu": {
+    "weights": 73.583495648,
+    "kv_state": 22.67283456,
+    "total": 96.256330208
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  },
+  {
+   "knob": "ep",
+   "ep": 64,
+   "gpus": 64,
+   "batch": 1024,
+   "context": 8704,
+   "per_token_gpu_us": {
+    "HBM read": 1176.8712462499752,
+    "network": 927.2256000000217,
+    "compute": 257.9775472609261
+   },
+   "actual_per_token_gpu_us": 2641.34437708923,
+   "round_s": 0.04226151003342768,
+   "tokens_per_s_user": 23.662192837147273,
+   "tokens_per_s_gpu": 378.5950853943564,
+   "hbm_gb_per_gpu": {
+    "weights": 50.982619616,
+    "kv_state": 22.67283456,
+    "total": 73.655454176
+   },
+   "h200_usable_gb": 135.098892288,
+   "fits_h200": true
+  }
+ ],
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "e62e45a0842fe05394324fe02780ca28f12bcb8b",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "b1f48286138d550eb9a7f14b1c7dd7132fdda4789e543ec6456e832c38b1941f"
+  }
+ }
+}

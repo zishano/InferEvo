@@ -60,7 +60,7 @@ def slot_wait(c: dict) -> float | None:
 
 
 def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: float = 0.1,
-            sides: tuple[int, int] | None = None, direct: bool = False) -> dict:
+            sides: tuple[int, int] | None = None, direct: bool = False, time_scale: float = 1.0) -> dict:
     """`sides` = (prefill GPUs, decode GPUs) adds per-side throughput: prefill =
     input tokens whose prefill (first token) completes in the window, decode =
     output tokens emitted in the window, each per GPU of its own side.
@@ -101,7 +101,7 @@ def metrics(result_jsonl: Path, gpus: int, slo: dict, warm: float = 0.1, cool: f
     if direct:
         waits = [[w for w in map(slot_wait, part) if w is not None] for part in (win[:third], win[-third:])]
         first_wait, last_wait = (statistics.fmean(w) if w else 0.0 for w in waits)
-    slot_queue = direct and last_wait - first_wait > max(0.25, first_wait)
+    slot_queue = direct and last_wait - first_wait > max(0.25 * time_scale, first_wait)
     queue = ("invalid" if zero > 0.01 else "prefill" if prefill_queue
              else "decode" if decode_growth > 1.25 or slot_queue else None)
     return {"window_s": span, "window_calls": len(win), "offered_rate": (len(win) - 1) / span,

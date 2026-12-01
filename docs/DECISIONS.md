@@ -354,3 +354,22 @@ passing probe (conservative). Ledgers record `probe_capacity_rps` and
 `service_rps`. Tier-3 results before D30 (E0080–E0082, the first Tier-3
 search) are recomputed; Tier-1 is unchanged.
 
+## D31 — Hypothetical hardware for outlook studies (2026-12-01)
+
+User: test whether the future-hardware bottleneck finding (E0070: HBM
+bandwidth is the main lever) survives if HBM is no longer a problem;
+studies live in their own folder `outlook/`.
+
+Method (`adapters/hypothetical.py`, Tier-3 only, no cost-model or engine
+change): unlimited HBM capacity = scheduler device memory x1000 and the
+legality check without weights / KV capacity (round times do not depend on
+capacity); faster resources by time dilation as E0070 (round graphs derated
+to m / D, P/D handoff links at bandwidth x m_net / D and latency x D, probe
+duration, SLO and the absolute stability threshold x D; results converted
+back). Caveat: fixed latencies inside round graphs are not dilated, so
+dilated latencies read slightly optimistic. Validation (O001): an
+all-resources-half round takes 1.9988x; the H200 optimum gives 21.20 req/s
+with unlimited capacity (unchanged, it is not memory-bound) and 21.18 under
+pure dilation x2 (−0.1 %; TPOT 33.5 vs 35.1 ms). Deployments the Tier-2
+launcher rejects for memory stay excluded (launcher memory is the preset's).
+

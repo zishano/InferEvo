@@ -111,7 +111,7 @@ DISPATCH = ("leader", "ranks")  # M-RANKDISPATCH values
 LINEAR = ("bf16", "fp8")        # M-FP8LINEAR values; fp8 changes numerics (quality UNVERIFIED)
 
 
-def check(dep: Deployment, context: int | None = None) -> list[str]:
+def check(dep: Deployment, context: int | None = None, memory: bool = True) -> list[str]:
     """Why `dep` cannot run (empty if legal). `context` = ISL + OSL for the KV check.
 
     Rules: launcher (inspect_rooflang.py) and engine (pd_disaggregation.rs)
@@ -150,7 +150,7 @@ def check(dep: Deployment, context: int | None = None) -> list[str]:
     if dep.prefill_tp != dep.decode_tp:
         err.append(f"prefill TP{dep.prefill_tp} != decode TP{dep.decode_tp}: MLA+KDA state handoff "
                    "needs equal attention TP (resharding not modelled: C-STATERESHARD)")
-    if err:
+    if err or not memory:                    # memory=False: hypothetical unlimited HBM (D31)
         return err
     from validation.capacity import Layout, evaluate
     for side in ("prefill", "decode"):

@@ -30,6 +30,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
+from adapters import hypothetical
 from adapters.engines import ROOT
 from adapters.topologies import Deployment, check, tier2_config
 from agent import search
@@ -71,6 +72,9 @@ def args_():
                    help="evaluator: 1 = fitted surrogates (default); 3 = cached operator-level round timelines "
                         "with the direct decode-slot stability test (D29)")
     a.add_argument("--ledger", type=Path, default=None, help="JSONL ledger (default experiments/_optimize/)")
+    a.add_argument("--scenario", default=None, choices=sorted(hypothetical.SCENARIOS),
+                   help="hypothetical hardware (outlook studies, D31; Tier-3 only): "
+                        + "; ".join(f"{k}: {v.note}" for k, v in hypothetical.SCENARIOS.items()))
     return a.parse_args()
 
 
@@ -78,8 +82,12 @@ A = args_()
 os.environ.setdefault("INFEREVO_FITS_BEFORE", repr(time.time()))   # freeze the surrogate set (controller._frozen)
 PB = search.Problem(hardware=A.hardware, gpus=A.gpus, isl=A.isl, osl=A.osl, ttft_s=A.ttft_slo,
                     tpot_s=A.tpot_slo, requests=A.requests, duration=A.duration, allow_precision=A.allow_fp8,
-                    workload=A.workload, turns=A.turns, tier=A.tier,
+                    workload=A.workload, turns=A.turns, tier=A.tier, scenario=A.scenario,
+                    decode_batches=search.DECODE_BATCHES + (hypothetical.EXTRA_DECODE_BATCHES if A.scenario
+                                                            and hypothetical.get(A.scenario).unlimited_memory else ()),
                     decode_layouts=search.DECODE_LAYOUTS if A.decode_width == "wide" else search.LAYOUTS)
+if A.scenario and A.tier != 3:
+    raise SystemExit("--scenario needs --tier 3")
 N = PB.instances
 if A.gpus % EP or N < 2:
     raise SystemExit("--gpus must be a multiple of 16 and >= 32")
@@ -128,11 +136,12 @@ def main():
     shape = f"agent{A.turns}" if A.workload == "agent" else f"isl{A.isl}-osl{A.osl}"
     ledger = A.ledger or new_ledger(time.strftime(
         f"%Y%m%d-%H%M%S-{A.hardware}-{A.gpus}gpu-{shape}" + ("-fp8" if A.allow_fp8 else "")
-        + ("-d16" if A.decode_width == "fixed" else "") + ("-" + A.select if A.select != "capacity" else "") + ("-t3" if A.tier == 3 else "")))
+        + ("-d16" if A.decode_width == "fixed" else "") + ("-" + A.select if A.select != "capacity" else "") + ("-t3" if A.tier == 3 else "") + (f"-{A.scenario}" if A.scenario else "")))
     start = Deployment(hardware=A.hardware, prefill_instances=N // 2, decode_instances=N - N // 2, prefill_budget=512)
     print(f"{A.gpus} x {A.hardware.upper()} ({N} instances x {EP} GPUs), "
           + (f"agent sessions x {A.turns} turns, " if A.workload == "agent" else f"ISL {A.isl} OSL {A.osl}, ")
-          + f"SLO TTFT<={A.ttft_slo}s TPOT<={A.tpot_slo*1e3:.0f}ms; score = SLO capacity (Tier-{A.tier}, {UNIT})")
+          + f"SLO TTFT<={A.ttft_slo}s TPOT<={A.tpot_slo*1e3:.0f}ms; score = SLO capacity (Tier-{A.tier}, {UNIT})"
+          + (f"; HYPOTHETICAL {A.scenario}: {hypothetical.get(A.scenario).note}" if A.scenario else ""))
     if not legal(start):
         raise SystemExit("no legal start deployment:\n  " + "\n  ".join(check(start, PB.context)))
     seen, tie = {}, itertools.count()

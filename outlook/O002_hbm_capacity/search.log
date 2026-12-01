@@ -1,0 +1,97 @@
+128 x H200 (8 instances x 16 GPUs), ISL 8192 OSL 1024, SLO TTFT<=5.0s TPOT<=50ms; score = SLO capacity (Tier-3, req/s); HYPOTHETICAL hbm-capacity: HBM capacity unlimited (weights, KV); H200 bandwidths and compute
+  [ 1] h200-p4x4-d4x4-ep16-b512-32-m32-32              1.043 req/s      1071 tok/s    8.4 tok/s/GPU   111.9 tok/s/user  bottleneck=prefill | start: balanced P:D, budget 512
+  [ 2] h200-p4x4-d4x4-ep16-b2048-32-m32-32             1.185 req/s      1216 tok/s    9.5 tok/s/GPU   110.6 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks [frontier]
+  [ 3] h200-p5x4-d3x4-ep16-b512-32-m32-32              1.391 req/s      1426 tok/s   11.1 tok/s/GPU   101.1 tok/s/user  bottleneck=prefill | TTFT breaks first: move one instance D->P
+  [ 4] h200-p4x4-d4x4-ep8-16-pp2-1-b512-32-m32-32      4.758 req/s      4862 tok/s   38.0 tok/s/GPU    70.1 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8 [frontier]
+  [ 5] h200-p4x4-d4x4-ep4-16-pp4-1-b512-32-m32-32      6.677 req/s      6803 tok/s   53.2 tok/s/GPU    57.3 tok/s/user  bottleneck=decode  | TTFT breaks first: prefill layout PP4 x EP4
+  [ 6] h200-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32      5.276 req/s      5418 tok/s   42.3 tok/s/GPU    75.8 tok/s/user  bottleneck=prefill | TPOT breaks first: move one instance P->D [frontier]
+  [ 7] h200-p4x4-d4x4-ep4-16-pp4-1-b512-64-m32-64      7.141 req/s      7237 tok/s   56.5 tok/s/GPU    54.7 tok/s/user  bottleneck=prefill | decode saturates: larger decode batch
+  [ 8] h200-p4x4-d4x4-ep4-8-pp4-2-b512-32-m32-32       1.916 req/s      1963 tok/s   15.3 tok/s/GPU    69.7 tok/s/user  bottleneck=decode  | TPOT breaks first: decode layout PP2 x EP8 [frontier]
+  [ 9] h200-p4x4-d4x4-ep4-pp4-b512-32-m32-32           1.303 req/s      1337 tok/s   10.4 tok/s/GPU   103.7 tok/s/user  bottleneck=decode  | TPOT breaks first: decode layout PP4 x EP4
+  [10] h200-p3x4-d5x4-ep4-16-pp4-1-b2048-32-m32-32     8.175 req/s      8304 tok/s   64.9 tok/s/GPU    58.5 tok/s/user  bottleneck=decode  | TTFT breaks first: larger prefill chunks [frontier]
+  [11] h200-p4x4-d4x4-ep4-16-pp4-1-b2048-64-m32-64    10.043 req/s     10183 tok/s   79.6 tok/s/GPU    44.1 tok/s/user  bottleneck=decode  | TTFT breaks first: larger prefill chunks
+  [12] h200-p3x4-d5x4-ep16-b512-32-m32-32              0.723 req/s       738 tok/s    5.8 tok/s/GPU   116.9 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16 [frontier]
+  [13] h200-p5x4-d3x4-ep4-16-pp4-1-b512-64-m32-64      7.446 req/s      7532 tok/s   58.8 tok/s/GPU    44.3 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P
+  [14] h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64     9.514 req/s      9645 tok/s   75.3 tok/s/GPU    52.6 tok/s/user  bottleneck=prefill | TPOT breaks first: move one instance P->D [frontier]
+  [15] h200-p4x4-d4x4-ep4-16-pp4-1-b2048-128-m32-128  13.024 req/s     13083 tok/s  102.2 tok/s/GPU    37.1 tok/s/user  bottleneck=prefill | decode saturates: larger decode batch
+  [16] h200-p4x4-d4x4-ep4-8-pp4-2-b2048-64-m32-64      1.829 req/s      1862 tok/s   14.5 tok/s/GPU    70.5 tok/s/user  bottleneck=decode  | TPOT breaks first: decode layout PP2 x EP8 [frontier]
+  [17] h200-p4x4-d4x4-ep4-pp4-b2048-64-m32-64          1.264 req/s      1296 tok/s   10.1 tok/s/GPU    98.3 tok/s/user  bottleneck=decode  | TPOT breaks first: decode layout PP4 x EP4
+  [18] h200-p4x4-d4x4-ep4-16-pp4-1-b4096-128-m32-128  14.514 req/s     14548 tok/s  113.7 tok/s/GPU    34.5 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks [frontier]
+  [19] h200-p5x4-d3x4-ep4-16-pp4-1-b2048-128-m32-128  11.561 req/s     11585 tok/s   90.5 tok/s/GPU    32.9 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P
+  [20] h200-p4x4-d4x4-ep16-b2048-128-m32-128           1.185 req/s      1216 tok/s    9.5 tok/s/GPU   110.6 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16 [frontier]
+  [21] h200-p4x4-d4x4-ep8-16-pp2-1-b2048-128-m32-128   7.010 req/s      7056 tok/s   55.1 tok/s/GPU    54.9 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8
+  [22] h200-p3x4-d5x4-ep8-16-pp2-1-b512-32-m32-32      3.653 req/s      3732 tok/s   29.2 tok/s/GPU    87.1 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8 [frontier]
+  [23] h200-p4x4-d4x4-ep4-16-pp4-1-b8192-128-m32-128  14.514 req/s     14560 tok/s  113.7 tok/s/GPU    34.5 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks
+  [24] h200-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32-mc2-1  5.689 req/s      5826 tok/s   45.5 tok/s/GPU    72.9 tok/s/user  bottleneck=prefill | TTFT breaks first: MoE chunks 2 (M-MOECHUNK) [frontier]
+  [25] h200-p5x4-d3x4-ep4-16-pp4-1-b4096-128-m32-128  11.561 req/s     11585 tok/s   90.5 tok/s/GPU    32.9 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P
+  [26] h200-p3x4-d5x4-ep8-16-pp2-1-b2048-32-m32-32     5.061 req/s      5177 tok/s   40.4 tok/s/GPU    77.1 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks [frontier]
+  [27] h200-p4x4-d4x4-ep16-b4096-128-m32-128           1.211 req/s      1242 tok/s    9.7 tok/s/GPU   110.3 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16
+  [28] h200-p3x4-d5x4-ep8-16-pp2-1-b512-32-m32-32-mc2-1  3.981 req/s      3992 tok/s   31.2 tok/s/GPU    84.8 tok/s/user  bottleneck=prefill | TTFT breaks first: MoE chunks 2 (M-MOECHUNK) [frontier]
+  [29] h200-p4x4-d4x4-ep8-16-pp2-1-b4096-128-m32-128   7.374 req/s      7468 tok/s   58.3 tok/s/GPU    53.7 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8
+  [30] h200-p2x4-d6x4-ep4-16-pp4-1-b2048-32-m32-32     6.340 req/s      6436 tok/s   50.3 tok/s/GPU    75.7 tok/s/user  bottleneck=prefill | TPOT breaks first: move one instance P->D [frontier]
+  [31] h200-p4x4-d4x4-ep4-16-pp4-1-b4096-128-m32-128-mc2-1 15.657 req/s     15661 tok/s  122.4 tok/s/GPU    32.2 tok/s/user  bottleneck=decode  | TTFT breaks first: MoE chunks 2 (M-MOECHUNK)
+  [32] h200-p3x4-d5x4-ep4-8-pp4-2-b2048-32-m32-32      2.423 req/s      2407 tok/s   18.8 tok/s/GPU    59.1 tok/s/user  bottleneck=decode  | TPOT breaks first: decode layout PP2 x EP8 [frontier]
+  [33] h200-p4x4-d4x4-ep4-16-pp4-1-b4096-128-m32-128-mc4-1 15.657 req/s     15667 tok/s  122.4 tok/s/GPU    32.2 tok/s/user  bottleneck=decode  | TTFT breaks first: MoE chunks 4 (M-MOECHUNK)
+  [34] h200-p3x4-d5x4-ep4-16-pp4-1-b4096-128-m32-128-mc4-1 12.472 req/s     12578 tok/s   98.3 tok/s/GPU    44.0 tok/s/user  bottleneck=prefill | TPOT breaks first: move one instance P->D [frontier]
+  [35] h200-p3x4-d5x4-ep4-16-pp4-1-b4096-128-m32-128-mc2-1 11.943 req/s     12036 tok/s   94.0 tok/s/GPU    45.2 tok/s/user  bottleneck=prefill | TPOT breaks first: move one instance P->D
+  [36] h200-p4x4-d4x4-ep4-16-pp4-1-b4096-256-m32-256-mc4-1 16.837 req/s     16788 tok/s  131.2 tok/s/GPU    30.2 tok/s/user  bottleneck=prefill | decode saturates: larger decode batch [frontier]
+  [37] h200-p4x4-d4x4-ep4-16-pp4-1-b4096-256-m32-256-mc2-1 15.973 req/s     15957 tok/s  124.7 tok/s/GPU    31.5 tok/s/user  bottleneck=prefill | decode saturates: larger decode batch
+  [38] h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc4-1 16.857 req/s     16799 tok/s  131.2 tok/s/GPU    30.1 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks [frontier]
+  [39] h200-p5x4-d3x4-ep4-16-pp4-1-b4096-256-m32-256-mc4-1 16.501 req/s     16208 tok/s  126.6 tok/s/GPU    22.7 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P
+  [40] h200-p4x4-d4x4-ep16-b4096-256-m32-256-mc4-1     1.237 req/s      1268 tok/s    9.9 tok/s/GPU   110.1 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16 [frontier]
+  [41] h200-p4x4-d4x4-ep8-16-pp2-1-b4096-256-m32-256-mc4-1  7.866 req/s      7973 tok/s   62.3 tok/s/GPU    51.6 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8
+  [42] h200-p2x4-d6x4-ep4-16-pp4-1-b4096-32-m32-32     7.074 req/s      7155 tok/s   55.9 tok/s/GPU    70.7 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks [frontier]
+  [43] h200-p5x4-d3x4-ep4-16-pp4-1-b8192-256-m32-256-mc4-1 16.502 req/s     16207 tok/s  126.6 tok/s/GPU    22.7 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P
+  [44] h200-p2x4-d6x4-ep16-b2048-32-m32-32             0.489 req/s       500 tok/s    3.9 tok/s/GPU   119.4 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16 [frontier]
+  [45] h200-p4x4-d4x4-ep16-b8192-256-m32-256-mc4-1     1.237 req/s      1268 tok/s    9.9 tok/s/GPU   110.1 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16
+  [46] h200-p3x4-d5x4-ep4-16-pp4-1-b4096-64-m32-64    10.717 req/s     10850 tok/s   84.8 tok/s/GPU    48.6 tok/s/user  bottleneck=prefill | TTFT breaks first: larger prefill chunks [frontier]
+  [47] h200-p4x4-d4x4-ep8-16-pp2-1-b8192-256-m32-256-mc4-1  7.867 req/s      7973 tok/s   62.3 tok/s/GPU    51.6 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8
+  [48] h200-p3x4-d5x4-ep16-b2048-64-m32-64             0.823 req/s       840 tok/s    6.6 tok/s/GPU   116.1 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16 [frontier]
+  [49] h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1 17.322 req/s     17244 tok/s  134.7 tok/s/GPU    29.0 tok/s/user  bottleneck=prefill | TTFT breaks first: MoE chunks 8 (M-MOECHUNK)
+  [50] h200-p5x4-d3x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1 16.504 req/s     16208 tok/s  126.6 tok/s/GPU    22.7 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P [frontier]
+  [51] h200-p4x4-d4x4-ep16-b8192-256-m32-256-mc8-1     1.237 req/s      1268 tok/s    9.9 tok/s/GPU   110.1 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16
+  [52] h200-p4x4-d4x4-ep8-16-pp2-1-b8192-256-m32-256-mc8-1  7.968 req/s      8070 tok/s   63.0 tok/s/GPU    51.2 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8 [frontier]
+  [53] h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1-rdp 21.124 req/s     20746 tok/s  162.1 tok/s/GPU    23.4 tok/s/user  bottleneck=prefill | TTFT breaks first: dispatch from every TP rank (M-RANKDISPATCH)
+  [54] h200-p5x4-d3x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1-rdp 16.503 req/s     16210 tok/s  126.6 tok/s/GPU    22.7 tok/s/user  bottleneck=decode  | TTFT breaks first: move one instance D->P [frontier]
+  [55] h200-p4x4-d4x4-ep16-b8192-256-m32-256-mc8-1-rdp  3.966 req/s      3961 tok/s   30.9 tok/s/GPU    77.5 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP1 x EP16
+  [56] h200-p4x4-d4x4-ep8-16-pp2-1-b8192-256-m32-256-mc8-1-rdp 11.943 req/s     12030 tok/s   94.0 tok/s/GPU    39.8 tok/s/user  bottleneck=prefill | TTFT breaks first: prefill layout PP2 x EP8 [frontier]
+
+best: h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1-rdp  capacity 21.124 req/s, 162.1 tok/s/GPU, 23.4 tok/s/user, TTFT p99 3584 ms, TPOT p50 42.8 ms
+  per side: prefill 2682 input tok/s per prefill GPU, decode 324.2 output tok/s per decode GPU
+  prefill: 4 x 16 GPUs | PP4 x (attention TP4 x DP1), MoE EP4 x ETP1 | 8192 tokens/round, max batch 32, MoE chunks 8, dispatch from every TP rank
+  decode : 4 x 16 GPUs | PP1 x (attention TP4 x DP4), MoE EP16 x ETP1 | 256 tokens/round, max batch 256
+Pareto (tok/s/GPU vs tok/s/user):
+  h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1-rdp 162.1 tok/s/GPU    23.4 tok/s/user  21.124 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1 134.7 tok/s/GPU    29.0 tok/s/user  17.322 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc4-1 131.2 tok/s/GPU    30.1 tok/s/user  16.857 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b4096-256-m32-256-mc4-1 131.2 tok/s/GPU    30.2 tok/s/user  16.837 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b4096-256-m32-256-mc2-1 124.7 tok/s/GPU    31.5 tok/s/user  15.973 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b4096-128-m32-128-mc4-1 122.4 tok/s/GPU    32.2 tok/s/user  15.657 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b8192-128-m32-128  113.7 tok/s/GPU    34.5 tok/s/user  14.514 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b4096-128-m32-128  113.7 tok/s/GPU    34.5 tok/s/user  14.514 
+  h200-p4x4-d4x4-ep4-16-pp4-1-b2048-128-m32-128  102.2 tok/s/GPU    37.1 tok/s/user  13.024 
+  h200-p3x4-d5x4-ep4-16-pp4-1-b4096-128-m32-128-mc4-1  98.3 tok/s/GPU    44.0 tok/s/user  12.472 
+  h200-p3x4-d5x4-ep4-16-pp4-1-b4096-128-m32-128-mc2-1  94.0 tok/s/GPU    45.2 tok/s/user  11.943 
+  h200-p3x4-d5x4-ep4-16-pp4-1-b4096-64-m32-64     84.8 tok/s/GPU    48.6 tok/s/user  10.717 
+  h200-p3x4-d5x4-ep4-16-pp4-1-b2048-64-m32-64     75.3 tok/s/GPU    52.6 tok/s/user   9.514 
+  h200-p3x4-d5x4-ep4-16-pp4-1-b2048-32-m32-32     64.9 tok/s/GPU    58.5 tok/s/user   8.175 
+  h200-p2x4-d6x4-ep4-16-pp4-1-b4096-32-m32-32     55.9 tok/s/GPU    70.7 tok/s/user   7.074 
+  h200-p2x4-d6x4-ep4-16-pp4-1-b2048-32-m32-32     50.3 tok/s/GPU    75.7 tok/s/user   6.340 
+  h200-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32      42.3 tok/s/GPU    75.8 tok/s/user   5.276 
+  h200-p3x4-d5x4-ep8-16-pp2-1-b2048-32-m32-32     40.4 tok/s/GPU    77.1 tok/s/user   5.061 
+  h200-p3x4-d5x4-ep8-16-pp2-1-b512-32-m32-32-mc2-1  31.2 tok/s/GPU    84.8 tok/s/user   3.981 
+  h200-p3x4-d5x4-ep8-16-pp2-1-b512-32-m32-32      29.2 tok/s/GPU    87.1 tok/s/user   3.653 
+  h200-p5x4-d3x4-ep16-b512-32-m32-32              11.1 tok/s/GPU   101.1 tok/s/user   1.391 
+  h200-p4x4-d4x4-ep4-pp4-b512-32-m32-32           10.4 tok/s/GPU   103.7 tok/s/user   1.303 
+  h200-p4x4-d4x4-ep16-b8192-256-m32-256-mc8-1      9.9 tok/s/GPU   110.1 tok/s/user   1.237 
+  h200-p4x4-d4x4-ep16-b8192-256-m32-256-mc4-1      9.9 tok/s/GPU   110.1 tok/s/user   1.237 
+  h200-p4x4-d4x4-ep16-b4096-128-m32-128            9.7 tok/s/GPU   110.3 tok/s/user   1.211 
+  h200-p4x4-d4x4-ep16-b2048-32-m32-32              9.5 tok/s/GPU   110.6 tok/s/user   1.185 
+  h200-p4x4-d4x4-ep16-b2048-128-m32-128            9.5 tok/s/GPU   110.6 tok/s/user   1.185 
+  h200-p4x4-d4x4-ep16-b512-32-m32-32               8.4 tok/s/GPU   111.9 tok/s/user   1.043 
+  h200-p3x4-d5x4-ep16-b2048-64-m32-64              6.6 tok/s/GPU   116.1 tok/s/user   0.823 
+  h200-p3x4-d5x4-ep16-b512-32-m32-32               5.8 tok/s/GPU   116.9 tok/s/user   0.723 
+  h200-p2x4-d6x4-ep16-b2048-32-m32-32              3.9 tok/s/GPU   119.4 tok/s/user   0.489 
+
+evaluations: 56  ledger: /mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/outlook/O002_hbm_capacity/ledger.jsonl
+reproduce: ./simulate.sh --hardware h200 --p 4 --d 4 --p-tp 4 --p-ep 4 --p-etp 1 --p-pp 4 --d-tp 4 --d-ep 16 --d-etp 1 --d-pp 1 --p-budget 8192 --d-max-batch 256 --p-moe-chunks 8 --p-dispatch ranks --p-linear bf16 --d-linear bf16 --isl 8192 --osl 1024 --rate 21.123536093190676 --requests 6337 --ttft-slo 5.0 --tpot-slo 0.05

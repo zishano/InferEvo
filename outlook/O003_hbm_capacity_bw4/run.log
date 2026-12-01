@@ -1,0 +1,2 @@
+search: 92 min
+hbm-capacity-bw4: best h200-p5x4-d3x4-ep4-16-pp4-1-b8192-128-m32-128-mc4-1-rdp 28.41 req/s, 224.7 tok/s/GPU, 80.4 tok/s/user, bottleneck decode (+34.0% vs H200 21.20)

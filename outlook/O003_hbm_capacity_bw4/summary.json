@@ -1,0 +1,308 @@
+{
+ "scenario": "hbm-capacity-bw4",
+ "evaluations": 56,
+ "best": {
+  "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-128-m32-128-mc4-1-rdp",
+  "capacity_rps": 28.406023880424335,
+  "service_rps": 28.43211133229594,
+  "tokens_per_s_gpu": 224.7288439628773,
+  "tokens_per_s_user": 80.38785656917909,
+  "ttft_p99_ms": 1756.1417995653699,
+  "tpot_p50_ms": 12.439689807370762,
+  "bottleneck": "decode"
+ },
+ "reference_best": {
+  "key": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+  "capacity_rps": 21.201250928605376,
+  "service_rps": 21.201250928605376,
+  "tokens_per_s_gpu": 164.3118842698946,
+  "tokens_per_s_user": 28.4760163497064,
+  "ttft_p99_ms": 3584.219752813482,
+  "tpot_p50_ms": 35.117271591618206,
+  "bottleneck": "prefill"
+ },
+ "gain_vs_h200": 0.3398277288486813,
+ "front": [
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-128-m32-128-mc4-1-rdp",
+   "capacity_rps": 28.406023880424335,
+   "service_rps": 28.43211133229594,
+   "tokens_per_s_gpu": 224.7288439628773,
+   "tokens_per_s_user": 80.38785656917909,
+   "ttft_p99_ms": 1756.1417995653699,
+   "tpot_p50_ms": 12.439689807370762,
+   "bottleneck": "decode"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-128-m32-128-mc8-1",
+   "capacity_rps": 24.071358333073594,
+   "service_rps": 24.071358333073594,
+   "tokens_per_s_gpu": 189.81221934964861,
+   "tokens_per_s_user": 115.76015836208032,
+   "ttft_p99_ms": 4917.383304477482,
+   "tpot_p50_ms": 8.638550725476296,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-128-m32-128-mc4-1",
+   "capacity_rps": 23.349750955984177,
+   "service_rps": 23.349750955984177,
+   "tokens_per_s_gpu": 184.64746579042978,
+   "tokens_per_s_user": 120.430700357037,
+   "ttft_p99_ms": 4516.594124100152,
+   "tpot_p50_ms": 8.303530553549322,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-64-m32-64-mc4-1",
+   "capacity_rps": 22.627416997969522,
+   "service_rps": 22.72941580677054,
+   "tokens_per_s_gpu": 179.54135324396736,
+   "tokens_per_s_user": 127.64755241680643,
+   "ttft_p99_ms": 2299.411683827657,
+   "tpot_p50_ms": 7.8340710892341185,
+   "bottleneck": "decode"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-64-m32-64-mc2-1",
+   "capacity_rps": 22.048406717035906,
+   "service_rps": 22.048406717035906,
+   "tokens_per_s_gpu": 173.39026649018697,
+   "tokens_per_s_user": 136.38909130987827,
+   "ttft_p99_ms": 5238.634479048301,
+   "tpot_p50_ms": 7.331964678377273,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b8192-64-m32-64",
+   "capacity_rps": 19.839898443450558,
+   "service_rps": 19.839898443450558,
+   "tokens_per_s_gpu": 157.2910793216146,
+   "tokens_per_s_user": 159.27533132271245,
+   "ttft_p99_ms": 5009.293454704277,
+   "tpot_p50_ms": 6.278436162684041,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b4096-64-m32-64",
+   "capacity_rps": 19.822540055111098,
+   "service_rps": 19.822540055111098,
+   "tokens_per_s_gpu": 157.04960897233624,
+   "tokens_per_s_user": 159.4321102027358,
+   "ttft_p99_ms": 5179.74036361673,
+   "tpot_p50_ms": 6.272262210720211,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep4-16-pp4-1-b2048-64-m32-64",
+   "capacity_rps": 19.745651888818205,
+   "service_rps": 19.745651888818205,
+   "tokens_per_s_gpu": 156.8415694675892,
+   "tokens_per_s_user": 159.58468617292192,
+   "ttft_p99_ms": 3970.357247842969,
+   "tpot_p50_ms": 6.2662654166981,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b512-32-m32-32-rdp",
+   "capacity_rps": 18.8223518664045,
+   "service_rps": 18.835131913931097,
+   "tokens_per_s_gpu": 148.90486575255443,
+   "tokens_per_s_user": 241.41676482809,
+   "ttft_p99_ms": 3477.515230849548,
+   "tpot_p50_ms": 4.142214401357288,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b8192-64-m32-64-mc4-1",
+   "capacity_rps": 18.686994245649974,
+   "service_rps": 18.686994245649974,
+   "tokens_per_s_gpu": 148.2773816572135,
+   "tokens_per_s_user": 241.9289799944787,
+   "ttft_p99_ms": 4219.9468881031235,
+   "tpot_p50_ms": 4.133444451437037,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b4096-32-m32-32-mc4-1",
+   "capacity_rps": 18.643898437445447,
+   "service_rps": 18.643898437445447,
+   "tokens_per_s_gpu": 147.6997266840571,
+   "tokens_per_s_user": 241.93141574706178,
+   "ttft_p99_ms": 4555.555689008571,
+   "tpot_p50_ms": 4.133402836138882,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b2048-32-m32-32-mc4-1",
+   "capacity_rps": 18.58938835510792,
+   "service_rps": 18.58938835510792,
+   "tokens_per_s_gpu": 147.23040702969593,
+   "tokens_per_s_user": 242.20329560157506,
+   "ttft_p99_ms": 3727.1203943670625,
+   "tpot_p50_ms": 4.128762977878725,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b512-32-m32-32-mc8-1",
+   "capacity_rps": 17.628382949960343,
+   "service_rps": 17.628382949960343,
+   "tokens_per_s_gpu": 139.3888720457144,
+   "tokens_per_s_user": 245.44414843280967,
+   "ttft_p99_ms": 3800.100605424859,
+   "tpot_p50_ms": 4.074246651978139,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b512-32-m32-32-mc4-1",
+   "capacity_rps": 17.056852707257242,
+   "service_rps": 17.056852707257242,
+   "tokens_per_s_gpu": 134.8742065617156,
+   "tokens_per_s_user": 247.8752325293601,
+   "ttft_p99_ms": 3897.549113385537,
+   "tpot_p50_ms": 4.034287693029407,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b512-32-m32-32-mc2-1",
+   "capacity_rps": 16.0,
+   "service_rps": 16.012655710661868,
+   "tokens_per_s_gpu": 126.28812392150111,
+   "tokens_per_s_user": 269.1585973023678,
+   "ttft_p99_ms": 3996.4304575027827,
+   "tpot_p50_ms": 3.715281659298508,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b2048-32-m32-32",
+   "capacity_rps": 15.811167185932087,
+   "service_rps": 15.811167185932087,
+   "tokens_per_s_gpu": 124.9023209393032,
+   "tokens_per_s_user": 270.0518969111495,
+   "ttft_p99_ms": 4232.540129477485,
+   "tpot_p50_ms": 3.7029919487253693,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b512-32-m32-32",
+   "capacity_rps": 14.203011940212168,
+   "service_rps": 14.278172210263383,
+   "tokens_per_s_gpu": 112.65919415317688,
+   "tokens_per_s_user": 279.609438609468,
+   "ttft_p99_ms": 4147.154787052756,
+   "tpot_p50_ms": 3.5764171802394173,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b4096-32-m32-32",
+   "capacity_rps": 11.814609167515995,
+   "service_rps": 11.891770215756013,
+   "tokens_per_s_gpu": 93.50944154697306,
+   "tokens_per_s_user": 350.3354743643452,
+   "ttft_p99_ms": 4673.7164233959165,
+   "tpot_p50_ms": 2.8544069133005086,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b2048-32-m32-32",
+   "capacity_rps": 11.687342353445176,
+   "service_rps": 11.857639866379468,
+   "tokens_per_s_gpu": 92.50056049436543,
+   "tokens_per_s_user": 350.4973058745797,
+   "ttft_p99_ms": 4213.4549188710935,
+   "tpot_p50_ms": 2.8530889774023978,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p3x4-d5x4-ep4-16-pp4-1-b512-32-m32-32",
+   "capacity_rps": 10.487689692198115,
+   "service_rps": 10.68622386341978,
+   "tokens_per_s_gpu": 83.4287488664116,
+   "tokens_per_s_user": 356.83379980482744,
+   "ttft_p99_ms": 4182.33083689708,
+   "tpot_p50_ms": 2.8024251081230434,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep4-16-pp4-1-b128-32-m32-32",
+   "capacity_rps": 8.175177189232933,
+   "service_rps": 8.18324605403224,
+   "tokens_per_s_gpu": 64.6102693189403,
+   "tokens_per_s_user": 358.08472548647205,
+   "ttft_p99_ms": 4915.233892508781,
+   "tpot_p50_ms": 2.7926351749337006,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep8-16-pp2-1-b2048-32-m32-32",
+   "capacity_rps": 8.0,
+   "service_rps": 8.057799140782487,
+   "tokens_per_s_gpu": 63.4426629786806,
+   "tokens_per_s_user": 358.67742609634297,
+   "ttft_p99_ms": 3570.900598314807,
+   "tpot_p50_ms": 2.788020453039032,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep8-16-pp2-1-b512-32-m32-32",
+   "capacity_rps": 7.638933121895725,
+   "service_rps": 7.638933121895725,
+   "tokens_per_s_gpu": 60.47365933156894,
+   "tokens_per_s_user": 361.4910902301526,
+   "ttft_p99_ms": 4035.4737854505347,
+   "tpot_p50_ms": 2.7663199094708646,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep16-b8192-128-m32-128-mc4-1",
+   "capacity_rps": 1.7947090750031074,
+   "service_rps": 1.7961050435961086,
+   "tokens_per_s_gpu": 14.28396833770769,
+   "tokens_per_s_user": 438.6184918654735,
+   "ttft_p99_ms": 6868.709805240329,
+   "tpot_p50_ms": 2.2798856376231056,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep16-b8192-64-m32-64-mc2-1",
+   "capacity_rps": 1.7562521603732995,
+   "service_rps": 1.7585584067429518,
+   "tokens_per_s_gpu": 13.983394888745563,
+   "tokens_per_s_user": 438.8322545540364,
+   "ttft_p99_ms": 6723.765230553127,
+   "tpot_p50_ms": 2.278775066377586,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p5x4-d3x4-ep16-b2048-64-m32-64",
+   "capacity_rps": 1.7562521603732995,
+   "service_rps": 1.758411671808647,
+   "tokens_per_s_gpu": 13.982090163306912,
+   "tokens_per_s_user": 438.88699543833064,
+   "ttft_p99_ms": 6828.818452804413,
+   "tpot_p50_ms": 2.2784908425032455,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep16-b512-32-m32-32-mc4-1",
+   "capacity_rps": 1.3542555469368927,
+   "service_rps": 1.3560339059955602,
+   "tokens_per_s_gpu": 10.813619408421097,
+   "tokens_per_s_user": 449.3677103683175,
+   "ttft_p99_ms": 6909.6984011429895,
+   "tpot_p50_ms": 2.2253490336018245,
+   "bottleneck": "prefill"
+  },
+  {
+   "key": "h200-p4x4-d4x4-ep16-b2048-32-m32-32",
+   "capacity_rps": 1.2968395546510096,
+   "service_rps": 1.3026518288828868,
+   "tokens_per_s_gpu": 10.360602874845876,
+   "tokens_per_s_user": 449.7801740793029,
+   "ttft_p99_ms": 6864.174061107178,
+   "tpot_p50_ms": 2.2233083128819393,
+   "bottleneck": "prefill"
+  }
+ ],
+ "reference": "20261201-112436-h200-128gpu-isl8192-osl1024-pareto-t3.jsonl"
+}

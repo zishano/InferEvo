@@ -28,7 +28,7 @@ from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
-from adapters import tier1, steady, tier1_engine as te, workloads
+from adapters import hypothetical, tier1, steady, tier1_engine as te, workloads
 from adapters.tier3_engine import prewarm, tier3_config
 from adapters.topologies import DISPATCH, LINEAR, MOE_CHUNKS, Deployment, check, tier2_config
 from agent.controller import models_for
@@ -71,6 +71,10 @@ class Problem:
     # Evaluator: 1 = fitted surrogates; 3 = cached operator-level round
     # timelines with the direct decode-slot stability test (D29).
     tier: int = 1
+    # Decode max-batch values the search may use (per instance).
+    decode_batches: tuple = DECODE_BATCHES
+    # Hypothetical hardware (adapters.hypothetical, outlook studies, D31); Tier-3 only.
+    scenario: str | None = None
 
     @property
     def slo(self):
@@ -109,11 +113,23 @@ def _models(dep, speedup):
 DECODE_RECOMPUTE = "Kimi Decode requires one query token per request"
 
 
+def tier3_cfg(pb: Problem, dep: Deployment) -> dict:
+    """Tier-3 config, with the hypothetical scenario applied (D31)."""
+    sc = hypothetical.get(pb.scenario)
+    cfg = tier3_config(tier2_config(dep), retention=dep.kv_retention, efficiency=sc.efficiency() if sc else None,
+                       unlimited_hbm=bool(sc and sc.unlimited_memory))
+    return hypothetical.apply_system(cfg, sc) if sc else cfg
+
+
 def run(pb: Problem, dep: Deployment, rate: float, speedup=None) -> dict:
+    sc = hypothetical.get(pb.scenario)
+    if sc and pb.tier != 3:
+        raise ValueError("hypothetical scenarios are Tier-3 only")
+    d_ = sc.factor if sc else 1.0                # time dilation: rates in dilated units here
     if pb.tier == 3:
         if speedup:
             raise ValueError("Tier-3 prices rounds from the cost model; counterfactual speedups are Tier-1 only")
-        cfg = tier3_config(tier2_config(dep), retention=dep.kv_retention)
+        cfg = tier3_cfg(pb, dep)
     else:
         cfg = te.tier1_config(tier2_config(dep), _models(dep, speedup), retention=dep.kv_retention)
     with tempfile.TemporaryDirectory(prefix="opt-") as tmp:
@@ -123,7 +139,7 @@ def run(pb: Problem, dep: Deployment, rate: float, speedup=None) -> dict:
             rows = workloads.agent_sessions(max(pb.sessions, round(rate * pb.duration)), pb.turns, rate, seed=1,
                                             streams=dep.kv_retention)
         else:
-            rows = workloads.fixed(max(pb.requests, round(rate * pb.duration)), rate, pb.isl, pb.osl, seed=1)
+            rows = workloads.fixed(max(pb.requests, round(rate * pb.duration * d_)), rate, pb.isl, pb.osl, seed=1)
         te.write_config(cfg, tmp / "c.toml")
         wl = workloads.write(rows, tmp / "w.jsonl")
         try:
@@ -138,9 +154,9 @@ def run(pb: Problem, dep: Deployment, rate: float, speedup=None) -> dict:
             return {"offered_rate": rate, "stable": False, "slo_attainment": 0.0, "queue": "decode",
                     "ttft_violation": 0.0, "tpot_violation": 1.0, "decode_growth": None, "queue_growth": None,
                     "decode_kv_overflow": True}
-        return steady.metrics(tmp / "r.jsonl", dep.gpus, pb.slo, sides=(
+        return steady.metrics(tmp / "r.jsonl", dep.gpus, {k: v * d_ for k, v in pb.slo.items()}, sides=(
             dep.prefill_instances * dep.width("prefill"), dep.decode_instances * dep.width("decode")),
-            direct=pb.tier == 3)
+            direct=pb.tier == 3, time_scale=d_)
 
 
 def representative_round(pb: Problem, d: Deployment, side: str):
@@ -198,7 +214,7 @@ def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
         # Parallel strategies (D29): price the run's round keys in parallel
         # first, then probe several rates at once.
         if pb.workload == "fixed":
-            prewarm(tier3_config(tier2_config(dep), retention=dep.kv_retention), pb.isl, pb.osl)
+            prewarm(tier3_cfg(pb, dep), pb.isl, pb.osl)
         cap = steady.capacity_parallel(lambda r: run(pb, dep, r, speedup), 0.25, 1.0, steps=6)
         if pb.workload == "fixed":           # D30: never above the bottleneck's measured service rate
             cap = steady.cap_by_service(cap, pb.isl, pb.osl)
@@ -212,7 +228,8 @@ def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
         "decode_growth": above.get("decode_growth"), "queue_growth": above.get("queue_growth")}
     m = cap.get("at_rate")
     side = diagnose(evidence)
-    return {"key": dep.key, "deployment": asdict(dep), "capacity_rps": cap["rate"],
+    sc = hypothetical.get(pb.scenario)
+    out = {"key": dep.key, "deployment": asdict(dep), "capacity_rps": cap["rate"],
             **({"probe_capacity_rps": cap["probe_rate"], "service_rps": cap["service_rate"]}
                if "probe_rate" in cap else {}),
             "tokens_per_s_gpu": m["tokens_per_s_gpu"] if m else 0.0,
@@ -222,14 +239,32 @@ def _evaluate(pb: Problem, dep: Deployment, speedup=None) -> dict:
             "ttft_p99_ms": m["ttft_ms"]["p99"] if m else None, "tpot_p50_ms": m["tpot_ms"]["p50"] if m else None,
             "jct_p50_s": m["jct_s"]["p50"] if m else None, "jct_p99_s": m["jct_s"]["p99"] if m else None,
             "bottleneck": side, "evidence": evidence, "speedup": speedup or {},
-            "resource": attribution(pb, dep, side) if side in ("prefill", "decode") else None,
+            "resource": attribution(pb, dep, side) if side in ("prefill", "decode") and not sc else None,
             "wall_s": time.perf_counter() - t0}
+    return undilate(out, sc) if sc else out
+
+
+def undilate(e: dict, sc) -> dict:
+    """Dilated-time results back to the scenario's true time (D31)."""
+    d = sc.factor
+    e = dict(e, scenario=sc.name, time_dilation=d)
+    for k in ("capacity_rps", "probe_capacity_rps", "service_rps", "tokens_per_s_gpu", "tokens_per_s_user",
+              "prefill_tokens_per_s_gpu", "decode_tokens_per_s_gpu"):
+        if e.get(k) is not None:
+            e[k] = e[k] * d
+    for k in ("ttft_p99_ms", "tpot_p50_ms", "jct_p50_s", "jct_p99_s"):
+        if e.get(k) is not None:
+            e[k] = e[k] / d
+    if e.get("evidence"):
+        e["evidence"] = dict(e["evidence"], rate=e["evidence"]["rate"] * d)
+    return e
 
 
 def legal(pb: Problem, dep: Deployment) -> bool:
     """Deployments the engine accepts, memory holds (same check as
     simulate.sh) and Tier-1 surrogates cover."""
-    if check(dep, pb.context):
+    sc = hypothetical.get(pb.scenario)
+    if check(dep, pb.context, memory=not (sc and sc.unlimited_memory)):
         return False
     if pb.tier == 3:                 # prices rounds from the cost model, needs no surrogate
         return True
@@ -252,12 +287,12 @@ def refill(pb: Problem, d: Deployment) -> Deployment | None:
     return replace(d, decode_instances=rest // width)
 
 
-def rescale_batch(old: Deployment, new: Deployment) -> Deployment:
+def rescale_batch(old: Deployment, new: Deployment, batches: tuple = DECODE_BATCHES) -> Deployment:
     """A wider (narrower) decode instance keeps the per-GPU decode concurrency:
     its max batch scales with the width (nearest DECODE_BATCHES value). Without
     this, EP32 was only ever tried at the EP16 batch (E0063)."""
     want = old.decode_max_batch * new.width("decode") // old.width("decode")
-    batch = min(DECODE_BATCHES, key=lambda b: abs(b - want))
+    batch = min(batches, key=lambda b: abs(b - want))
     return replace(new, decode_max_batch=batch, decode_budget=batch)
 
 
@@ -273,12 +308,13 @@ def moves(pb: Problem, dep: Deployment, side: str, resource: dict | None = None)
     shift_d = refill(pb, replace(dep, prefill_instances=dep.prefill_instances - k)) \
         if dep.prefill_instances > k else None
     other_tp = [replace(dep, prefill_tp=t, decode_tp=t) for t in pb.tps if t != dep.prefill_tp]
-    k = DECODE_BATCHES.index(dep.decode_max_batch)
-    batch = lambda j: replace(dep, decode_max_batch=DECODE_BATCHES[j], decode_budget=DECODE_BATCHES[j])
+    batches = pb.decode_batches
+    k = batches.index(dep.decode_max_batch)
+    batch = lambda j: replace(dep, decode_max_batch=batches[j], decode_budget=batches[j])
     other_layout = {"prefill": [(set_layout(dep, "prefill", l), f"PP{l[1]} x EP{l[0]}") for l in LAYOUTS
                                 if l != side_layout(dep, "prefill")],
                     "decode": [(d, f"PP{l[1]} x EP{l[0]}") for l in pb.decode_layouts if l != side_layout(dep, "decode")
-                               for d in [refill(pb, rescale_batch(dep, set_layout(dep, "decode", l)))]
+                               for d in [refill(pb, rescale_batch(dep, set_layout(dep, "decode", l), batches))]
                                if d is not None]}
     chunks = [(replace(dep, prefill_moe_chunks=c), c) for c in MOE_CHUNKS if c != dep.prefill_moe_chunks]
     dispatch = [(replace(dep, prefill_dispatch=v), v) for v in DISPATCH if v != dep.prefill_dispatch]

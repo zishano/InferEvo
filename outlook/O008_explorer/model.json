@@ -1,0 +1,207 @@
+{
+ "decode": {
+  "k0": 9.798741951329568e-05,
+  "k1": 2.2468996514127286e-09,
+  "ae": 0.1648257794288459,
+  "ao": 0.00948441701649667,
+  "b0": 0.00037697879437099794,
+  "b1": 2.4416241746617988e-08,
+  "n16": 0.0011618745603162207,
+  "n32": 0.0015097659291791758,
+  "n64": 0.001747824343344874,
+  "h16": 1.073395975445695,
+  "h64": 0.9219349966010518,
+  "p": 1.2663990344133509
+ },
+ "prefill": {
+  "A": 0.47985472770370524,
+  "B": 0.20206710163203312,
+  "D": 0.3184125065263317,
+  "q": 1.3889698499243317,
+  "stage_fraction": 0.258,
+  "gpus": 16,
+  "tokens": 8192,
+  "attention_share": 0.029
+ },
+ "kappa_discrete": 1.0283992282647643,
+ "fit_error": {
+  "decode": {
+   "rounds": 340,
+   "max": 0.07958087797744318,
+   "p90": 0.038349403297775204,
+   "median": 0.016164318547301215
+  },
+  "prefill": {
+   "rounds": 9,
+   "max": 0.007491440422430995,
+   "median": 0.0022441624620630485
+  }
+ },
+ "validation": [
+  {
+   "scenario": "H200 \u6700\u4f18\u89e3\uff08D30\uff0c\u6807\u5b9a\u70b9\uff09",
+   "x": {},
+   "sim_rps": 21.2,
+   "model_rps": 21.201200000000004,
+   "constrained": false,
+   "model_point": {
+    "P": 4,
+    "D": 2,
+    "ep": 32,
+    "batch": 643,
+    "tpot_ms": 49.967562318262786,
+    "bound": "prefill"
+   }
+  },
+  {
+   "scenario": "HBM \u5bb9\u91cf\u4e0d\u53d7\u9650\uff08O002 \u641c\u7d22\uff09",
+   "x": {
+    "hbm_cap": 1000
+   },
+   "sim_rps": 21.12,
+   "model_rps": 21.201200000000004,
+   "constrained": false,
+   "model_point": {
+    "P": 4,
+    "D": 4,
+    "ep": 16,
+    "batch": 315,
+    "tpot_ms": 49.907745601803725,
+    "bound": "prefill"
+   }
+  },
+  {
+   "scenario": "HBM \u5e26\u5bbd \u00d74 + \u5bb9\u91cf\u4e0d\u53d7\u9650\uff08O003 \u641c\u7d22\uff09",
+   "x": {
+    "hbm_cap": 1000,
+    "hbm_bw": 4
+   },
+   "sim_rps": 28.41,
+   "model_rps": 29.48353517126654,
+   "constrained": false,
+   "model_point": {
+    "P": 5,
+    "D": 3,
+    "ep": 16,
+    "batch": 581,
+    "tpot_ms": 49.948330412036796,
+    "bound": "prefill"
+   }
+  },
+  {
+   "scenario": "\u2026\u540c\u4e0a + \u7b97\u529b \u00d72\uff08O005\uff0cEP16 b128\uff0cP4\u20136\uff09",
+   "x": {
+    "hbm_cap": 1000,
+    "hbm_bw": 4,
+    "compute": 2
+   },
+   "sim_rps": 32.91,
+   "model_rps": 33.43413605077051,
+   "constrained": true,
+   "model_point": {
+    "P": 4,
+    "D": 4,
+    "ep": 16,
+    "batch": 128,
+    "tpot_ms": 13.696718742675571,
+    "bound": "prefill"
+   }
+  },
+  {
+   "scenario": "\u2026\u540c\u4e0a + \u4e92\u8054 \u00d72\uff08O005\uff0cEP16 b128\uff0cP4\u20136\uff09",
+   "x": {
+    "hbm_cap": 1000,
+    "hbm_bw": 4,
+    "network": 2
+   },
+   "sim_rps": 34.75,
+   "model_rps": 35.170006425588056,
+   "constrained": true,
+   "model_point": {
+    "P": 5,
+    "D": 3,
+    "ep": 16,
+    "batch": 128,
+    "tpot_ms": 9.889552862078933,
+    "bound": "prefill"
+   }
+  },
+  {
+   "scenario": "H200 + \u7b97\u529b \u00d72\uff08O009\uff0cP4\uff09",
+   "x": {
+    "compute": 2
+   },
+   "sim_rps": 25.54,
+   "model_rps": 26.180562831222105,
+   "constrained": true,
+   "model_point": {
+    "P": 4,
+    "D": 2,
+    "ep": 32,
+    "batch": 651,
+    "tpot_ms": 49.94520394501648,
+    "bound": "decode"
+   }
+  },
+  {
+   "scenario": "H200 + HBM \u5e26\u5bbd \u00d72\uff08O009\uff0cP4\uff09",
+   "x": {
+    "hbm_bw": 2
+   },
+   "sim_rps": 22.95,
+   "model_rps": 22.865068416438532,
+   "constrained": true,
+   "model_point": {
+    "P": 4,
+    "D": 2,
+    "ep": 32,
+    "batch": 845,
+    "tpot_ms": 49.99241021116844,
+    "bound": "prefill"
+   }
+  },
+  {
+   "scenario": "H200 + \u4e92\u8054 \u00d72\uff08O009\uff0cP4\uff09",
+   "x": {
+    "network": 2
+   },
+   "sim_rps": 24.59,
+   "model_rps": 24.61662112089955,
+   "constrained": true,
+   "model_point": {
+    "P": 4,
+    "D": 2,
+    "ep": 32,
+    "batch": 984,
+    "tpot_ms": 49.99144918386472,
+    "bound": "prefill"
+   }
+  }
+ ],
+ "memory": {
+  "weights": {
+   "16": 118785247712,
+   "32": 73583495648,
+   "64": 50982619616
+  },
+  "kv_token": 27648,
+  "state": 113614848,
+  "usable": 135098892288.0
+ },
+ "topk": 16,
+ "experts": 896,
+ "decode_ranges": {
+  "batch": [
+   64,
+   8192
+  ],
+  "context": [
+   2048,
+   131072
+  ],
+  "speed": [
+   1,
+   4
+  ]
+ }
+}

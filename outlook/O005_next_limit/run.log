@@ -1,0 +1,15 @@
+
+hbm-capacity-bw4: best 28.41 req/s (+0.0% vs HBM x4)
+  P4xD4:  23.52 req/s   187.0 tok/s/GPU   191.2 tok/s/user  TTFT p99 3.05 s  TPOT 5.2 ms  prefill  (16 min)
+  P5xD3:  28.41 req/s   224.7 tok/s/GPU    80.4 tok/s/user  TTFT p99 1.76 s  TPOT 12.4 ms  decode  (17 min)
+  P6xD2:  18.99 req/s   150.4 tok/s/GPU    77.7 tok/s/user  TTFT p99 0.77 s  TPOT 12.9 ms  decode  (16 min)
+
+hbm-capacity-bw4-compute2: best 32.91 req/s (+15.9% vs HBM x4)
+  P4xD4:  32.91 req/s   257.7 tok/s/GPU   111.4 tok/s/user  TTFT p99 4.94 s  TPOT 9.0 ms  prefill  (17 min)
+  P5xD3:  28.48 req/s   226.1 tok/s/GPU    76.0 tok/s/user  TTFT p99 0.62 s  TPOT 13.2 ms  decode  (14 min)
+  P6xD2:  19.00 req/s   150.4 tok/s/GPU    77.8 tok/s/user  TTFT p99 0.53 s  TPOT 12.9 ms  decode  (16 min)
+
+hbm-capacity-bw4-network2: best 34.75 req/s (+22.3% vs HBM x4)
+  P4xD4:  27.79 req/s   220.5 tok/s/GPU   208.3 tok/s/user  TTFT p99 3.60 s  TPOT 4.8 ms  prefill  (18 min)
+  P5xD3:  34.75 req/s   275.1 tok/s/GPU   127.9 tok/s/user  TTFT p99 2.82 s  TPOT 7.8 ms  prefill  (18 min)
+  P6xD2:  25.86 req/s   206.2 tok/s/GPU    97.5 tok/s/user  TTFT p99 0.67 s  TPOT 10.3 ms  decode  (8 min)

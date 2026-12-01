@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoE 瓶颈探索器</title>
+<style>
+/* Layout: sticky control rail on the left, analysis column on the right; one column below 980px. */
+:root {
+  --bg: #f4f5f3; --surface: #fcfcfb; --ink: #121211; --ink-2: #4d4c48; --muted: #85847e;
+  --line: #e3e2dd; --axis: #c8c7c1; --accent: #1f5fae;
+  --c-comp: #2a78d6; --c-hbm: #eb6834; --c-net: #1baf7a; --c-cap: #6250d6; --c-slo: #8a8984;
+  --good: #0c7a0c; --bad: #c03b3a;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121212; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8e86;
+  --line: #2b2b29; --axis: #47463f; --accent: #6aa6ee;
+  --c-comp: #3987e5; --c-hbm: #d95926; --c-net: #199e70; --c-cap: #9085e9; --c-slo: #8f8e86;
+  --good: #3fb950; --bad: #e66767; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121212; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8e86;
+  --line: #2b2b29; --axis: #47463f; --accent: #6aa6ee;
+  --c-comp: #3987e5; --c-hbm: #d95926; --c-net: #199e70; --c-cap: #9085e9; --c-slo: #8f8e86;
+  --good: #3fb950; --bad: #e66767; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 var(--sans); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header h1 { font-size: 22px; margin: 0; font-weight: 650; letter-spacing: .01em; }
+header p { margin: 4px 0 0; color: var(--ink-2); max-width: 90ch; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--ink-2); margin-left: 6px; vertical-align: 2px; }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; margin-top: 18px; align-items: start; }
+@media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.rail { position: sticky; top: 12px; display: grid; gap: 14px; }
+@media (max-width: 980px) { .rail { position: static; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 2px; font-weight: 650; }
+.card .sub { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+.rail h3 { font-size: 12px; text-transform: none; letter-spacing: .04em; color: var(--ink-2); margin: 10px 0 6px; font-weight: 600; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; margin-bottom: 8px; }
+.ctl label { font-size: 13px; }
+.ctl label i { font-style: normal; font-weight: 700; margin-right: 4px; }
+.ctl output { font: 600 12px var(--mono); color: var(--ink); }
+.ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.ctl .hint { grid-column: 1 / -1; color: var(--muted); font-size: 11px; margin-top: -2px; }
+select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button, .btn { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--axis);
+  background: var(--surface); color: var(--ink); cursor: pointer; }
+.presets button:hover, .btn:hover { border-color: var(--accent); }
+.presets button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.main { display: grid; gap: 16px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi .v { font: 650 26px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--ink-2); font-size: 12px; }
+.kpi .d { font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 3px; }
+.up { color: var(--good); } .down { color: var(--bad); }
+.verdict { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; padding: 2px 10px 2px 8px; border-radius: 999px; color: var(--ink); border: 1.5px solid var(--axis); background: var(--surface); }
+.chip .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.chip.small { font-size: 12px; padding: 0 8px; font-weight: 600; }
+.verdict .big { font-size: 17px; margin: 4px 0; }
+.verdict p { margin: 4px 0; color: var(--ink-2); }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink-2); font: 11px var(--sans); }
+svg .t-ink { fill: var(--ink); } svg .t-mono { font-family: var(--mono); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin: 4px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--ink); border: 1px solid var(--axis);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; box-shadow: 0 6px 20px rgb(0 0 0 / .15); max-width: 320px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink-2); font-weight: 600; }
+.note { color: var(--ink-2); font-size: 12.5px; max-width: 95ch; }
+.note li { margin: 3px 0; }
+.warn { color: var(--bad); font-size: 12px; }
+.axissel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>MoE 瓶颈探索器 <span class="tag">Kimi-K3 · H200 基准 · 128 GPU</span><span class="tag">SIM 标定的解析模型</span></h1>
+  <p>调节硬件、软件与负载，看每生成一个 token 在 <b style="color:var(--c-comp)">算</b>（算力）、<b style="color:var(--c-hbm)">读</b>（HBM 带宽）、<b style="color:var(--c-net)">运</b>（互联）、<b style="color:var(--c-cap)">存</b>（HBM 容量）上的花费如何此消彼长；当前瓶颈在哪、每种投资能带来多少、下一个瓶颈会出现在哪里。模型由 Tier-3 仿真拟合（误差见页底），只代表本项目的模型与硬件。</p>
+</header>
+
+<div class="grid">
+<aside class="rail">
+  <div class="card">
+    <h2>预设</h2>
+    <div class="presets" id="presets"></div>
+  </div>
+  <div class="card">
+    <h2>硬件（相对 H200）</h2>
+    <p class="sub">×1 = H200（HBM 141 GB、4.8 TB/s；NVLink 900 GB/s）。拖动为 2 的幂刻度。</p>
+    <div class="ctl"><label for="xc"><i style="color:var(--c-comp)">算</i>算力</label><output id="xc-o"></output>
+      <input id="xc" type="range" min="-1" max="3" step="0.125"></div>
+    <div class="ctl"><label for="xh"><i style="color:var(--c-hbm)">读</i>HBM 带宽</label><output id="xh-o"></output>
+      <input id="xh" type="range" min="-1" max="3" step="0.125"></div>
+    <div class="ctl"><label for="xn"><i style="color:var(--c-net)">运</i>互联带宽</label><output id="xn-o"></output>
+      <input id="xn" type="range" min="-1" max="3" step="0.125"><span class="hint">NVLink、节点间网卡与 P/D 交接链路一起缩放。</span></div>
+    <div class="ctl"><label for="xm"><i style="color:var(--c-cap)">存</i>HBM 容量</label><output id="xm-o"></output>
+      <input id="xm" type="range" min="-0.415" max="4" step="0.125"></div>
+    <h3>软件</h3>
+    <div class="ctl"><label for="ov">计算与通信重叠度</label><output id="ov-o"></output>
+      <input id="ov" type="range" min="0" max="0.9" step="0.05">
+      <span class="hint">0 = 当前仿真水平（算/读/运近乎串行，p ≈ 1.27）；越高越接近“三者取最大”。</span></div>
+    <h3>负载</h3>
+    <div class="ctl"><label for="isl">输入长度</label><output id="isl-o"></output>
+      <input id="isl" type="range" min="10" max="17" step="0.25"></div>
+    <div class="ctl"><label for="osl">输出长度</label><output id="osl-o"></output>
+      <input id="osl" type="range" min="7" max="13" step="0.25"></div>
+    <div class="ctl"><label for="tpot">TPOT SLO（每 token 间隔上限）</label><output id="tpot-o"></output>
+      <input id="tpot" type="range" min="15" max="150" step="5"></div>
+    <h3>部署</h3>
+    <div class="ctl"><label for="ep">decode 的 EP 宽度</label>
+      <select id="ep"><option value="auto">自动（最优）</option><option value="16">EP16</option><option value="32">EP32</option><option value="64">EP64</option></select></div>
+    <button class="btn" id="reset" type="button">恢复 H200 今天</button>
+  </div>
+</aside>
+
+<main class="main">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="verdict">
+    <div class="card" id="now"></div>
+    <div class="card" id="next"></div>
+  </section>
+
+  <section class="row2">
+    <div class="card">
+      <h2>优化价值：每个杠杆翻倍，系统容量提升多少</h2>
+      <p class="sub">其余不变；每次都重新选 decode 的 EP、batch 与可部署的 P:D。最长的条就是当前最值得投资的地方。</p>
+      <div id="value"></div>
+    </div>
+    <div class="card">
+      <h2>瓶颈迁移路径：一直投资最值钱的那一项</h2>
+      <p class="sub">从当前配置出发，每一步把“翻倍收益最大”的硬件资源 ×2，看瓶颈依次落在哪里、收益如何递减。</p>
+      <div id="path"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>瓶颈相图：在两种资源构成的平面上，瓶颈在哪</h2>
+    <div class="axissel">横轴 <select id="ax"></select> 纵轴 <select id="ay"></select>
+      <span>其余资源取左侧当前值。颜色 = 该点最值得投资的资源（各资源 ×1.25 时容量提升最大者）；数字 = 系统容量 req/s；◎ = 当前配置。边界呈阶梯状、偶有孤立小块，是因为 P:D 只能按实例离散分配：最优部署在相邻格子之间会跳变。</span></div>
+    <div class="legend" id="phase-legend"></div>
+    <div id="phase"></div>
+  </section>
+
+  <section class="row2">
+    <div class="card">
+      <h2>每个请求花在哪里（GPU·秒）</h2>
+      <p class="sub">按当前部署，把 128 张卡分摊到每个请求：prefill 与 decode 的忙碌时间按 算 / 读 / 运 拆开（比例 = 该资源对耗时的弹性），灰色是 P:D 离散分配造成的闲置。</p>
+      <div id="split"></div>
+    </div>
+    <div class="card">
+      <h2>decode 工作点：batch 越大，读越便宜、存越贵</h2>
+      <p class="sub">当前 EP 下每生成 1 个 token 的等效 GPU·微秒（对数）；竖线 = TPOT SLO 与显存允许的最大 batch，● = 工作点。</p>
+      <div id="op"></div>
+      <div id="mem"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>模型可信度</h2>
+    <div class="note" id="trust"></div>
+    <div class="scroll"><table id="valid"></table></div>
+    <ul class="note">
+      <li><b>来源</b>：decode 单轮模型由 340 个 Tier-3 引擎单轮（9 种硬件 × EP16/32/64 × batch 64–8192 × 上下文 2K–128K）联合拟合；prefill 由最优解的 8192-token 单轮在 9 种硬件下拟合（O008 <code>fit.py</code>、<code>generate.py</code>）。</li>
+      <li><b>算/读/运是等效量</b>：包含争用（例如网络的等效耗时约为算子图负载的 1.9 倍），并按 p ≈ 1.27 的 p 范数合成——三者近乎串行，这是 MoE 每层“分发→专家 GEMM→收回”依赖链的结果。</li>
+      <li><b>系统容量</b>：128 GPU 按可部署的离散实例分配（prefill 每实例 16 卡；decode 每实例 16/32/64 卡），decode 取 TPOT 与显存允许的最大 batch，在所有 P:D 与 EP 组合中取最优；κ 把 H200 最优解标定到其 Tier-3 容量 21.20 req/s（D30）。连续 P:D 的假设会高估收益（理想配比往往无法部署，O009）。未建模：TTFT 排队、P/D 交接争用、功耗与成本。</li>
+      <li><b>外推</b>：硬件倍数在 ×1–×4 内、batch ≤ 8192、上下文 ≤ 128K 有仿真支撑；超出时页面会标“外推”。所有结论为仿真推断（SIM/INF），不是实测。</li>
+    </ul>
+  </section>
+</main>
+</div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const M = {"decode": {"k0": 9.798741951329568e-05, "k1": 2.2468996514127286e-09, "ae": 0.1648257794288459, "ao": 0.00948441701649667, "b0": 0.00037697879437099794, "b1": 2.4416241746617988e-08, "n16": 0.0011618745603162207, "n32": 0.0015097659291791758, "n64": 0.001747824343344874, "h16": 1.073395975445695, "h64": 0.9219349966010518, "p": 1.2663990344133509}, "prefill": {"A": 0.47985472770370524, "B": 0.20206710163203312, "D": 0.3184125065263317, "q": 1.3889698499243317, "stage_fraction": 0.258, "gpus": 16, "tokens": 8192, "attention_share": 0.029}, "kappa_discrete": 1.0283992282647643, "fit_error": {"decode": {"rounds": 340, "max": 0.07958087797744318, "p90": 0.038349403297775204, "median": 0.016164318547301215}, "prefill": {"rounds": 9, "max": 0.007491440422430995, "median": 0.0022441624620630485}}, "validation": [{"scenario": "H200 最优解（D30，标定点）", "x": {}, "sim_rps": 21.2, "model_rps": 21.201200000000004, "constrained": false, "model_point": {"P": 4, "D": 2, "ep": 32, "batch": 643, "tpot_ms": 49.967562318262786, "bound": "prefill"}}, {"scenario": "HBM 容量不受限（O002 搜索）", "x": {"hbm_cap": 1000}, "sim_rps": 21.12, "model_rps": 21.201200000000004, "constrained": false, "model_point": {"P": 4, "D": 4, "ep": 16, "batch": 315, "tpot_ms": 49.907745601803725, "bound": "prefill"}}, {"scenario": "HBM 带宽 ×4 + 容量不受限（O003 搜索）", "x": {"hbm_cap": 1000, "hbm_bw": 4}, "sim_rps": 28.41, "model_rps": 29.48353517126654, "constrained": false, "model_point": {"P": 5, "D": 3, "ep": 16, "batch": 581, "tpot_ms": 49.948330412036796, "bound": "prefill"}}, {"scenario": "…同上 + 算力 ×2（O005，EP16 b128，P4–6）", "x": {"hbm_cap": 1000, "hbm_bw": 4, "compute": 2}, "sim_rps": 32.91, "model_rps": 33.43413605077051, "constrained": true, "model_point": {"P": 4, "D": 4, "ep": 16, "batch": 128, "tpot_ms": 13.696718742675571, "bound": "prefill"}}, {"scenario": "…同上 + 互联 ×2（O005，EP16 b128，P4–6）", "x": {"hbm_cap": 1000, "hbm_bw": 4, "network": 2}, "sim_rps": 34.75, "model_rps": 35.170006425588056, "constrained": true, "model_point": {"P": 5, "D": 3, "ep": 16, "batch": 128, "tpot_ms": 9.889552862078933, "bound": "prefill"}}, {"scenario": "H200 + 算力 ×2（O009，P4）", "x": {"compute": 2}, "sim_rps": 25.54, "model_rps": 26.180562831222105, "constrained": true, "model_point": {"P": 4, "D": 2, "ep": 32, "batch": 651, "tpot_ms": 49.94520394501648, "bound": "decode"}}, {"scenario": "H200 + HBM 带宽 ×2（O009，P4）", "x": {"hbm_bw": 2}, "sim_rps": 22.95, "model_rps": 22.865068416438532, "constrained": true, "model_point": {"P": 4, "D": 2, "ep": 32, "batch": 845, "tpot_ms": 49.99241021116844, "bound": "prefill"}}, {"scenario": "H200 + 互联 ×2（O009，P4）", "x": {"network": 2}, "sim_rps": 24.59, "model_rps": 24.61662112089955, "constrained": true, "model_point": {"P": 4, "D": 2, "ep": 32, "batch": 984, "tpot_ms": 49.99144918386472, "bound": "prefill"}}], "memory": {"weights": {"16": 118785247712, "32": 73583495648, "64": 50982619616}, "kv_token": 27648, "state": 113614848, "usable": 135098892288.0}, "topk": 16, "experts": 896, "decode_ranges": {"batch": [64, 8192], "context": [2048, 131072], "speed": [1, 4]}};
+const RES = [
+  { k: "xc", name: "算力", short: "算", color: "--c-comp" },
+  { k: "xh", name: "HBM 带宽", short: "读", color: "--c-hbm" },
+  { k: "xn", name: "互联带宽", short: "运", color: "--c-net" },
+  { k: "xm", name: "HBM 容量", short: "存", color: "--c-cap" },
+];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 1) => Number(v).toLocaleString("zh-CN", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v * 100), 1) + "%";
+const xs = v => (v >= 10 ? fmt(v, 0) : v >= 2 ? fmt(v, 1) : fmt(v, 2)).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+const D = M.decode, P = M.prefill, MEM = M.memory, EPS = [16, 32, 64];
+
+// ---------- model (mirrors outlook/O008_explorer/fit.py) ----------
+const f = n => 1 - Math.pow(1 - M.topk / M.experts, n);
+function parts(n, c, g, x) {
+  const comp = n / g * (D.k0 + D.k1 * c) / x.xc;
+  const hs = g === 16 ? D.h16 : g === 64 ? D.h64 : 1;
+  const hbm = hs * (D.ae * f(n) + D.ao * g + n * (D.b0 + D.b1 * c)) / g / x.xh;
+  const net = n / g * (g === 16 ? D.n16 : g === 64 ? D.n64 : D.n32) / x.xn;
+  return [comp, hbm, net];
+}
+function round(n, c, g, x, ov) {
+  const p = D.p / Math.max(1e-6, 1 - ov), q = parts(n, c, g, x);
+  return Math.pow(q.reduce((s, v) => s + Math.pow(v, p), 0), 1 / p);
+}
+const memGB = (n, c, g) => (MEM.weights[g] + n / (g / 4) * (MEM.state + c * MEM.kv_token)) / 1e9;
+function prefill(isl, x) {
+  const q = P.q, a = P.A / x.xc, b = P.B / x.xh, d = P.D / x.xn;
+  const base = Math.pow(Math.pow(a, q) + Math.pow(b, q) + Math.pow(d, q), 1 / q);
+  const attn = a * P.attention_share * (isl / P.tokens - 1);
+  const rnd = base + attn;
+  const k = P.stage_fraction * P.gpus * isl / P.tokens;
+  const w = [Math.pow(a, q), Math.pow(b, q), Math.pow(d, q)], s = w[0] + w[1] + w[2];
+  const share = [(w[0] / s * base + attn) / rnd, w[1] / s * base / rnd, w[2] / s * base / rnd];
+  return { gs: rnd * k, round: rnd, share };
+}
+function maxN(test) { let lo = 0, hi = 1 << 15; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (test(m)) lo = m; else hi = m - 1; } return lo; }
+function decodeAt(g, c, x, ov, tpot) {
+  const usable = MEM.usable / 1e9 * x.xm;
+  const nS = maxN(n => round(n, c, g, x, ov) <= tpot);
+  const nM = maxN(n => memGB(n, c, g) <= usable);
+  const n = Math.min(nS, nM);
+  if (n < 1) return null;
+  return { g, n, nS, nM, t: round(n, c, g, x, ov), bind: nM < nS ? "存" : "SLO" };
+}
+// 128 GPUs as deployable: P prefill instances of 16 GPUs + D decode instances of g GPUs (fit.py capacity_discrete)
+function evaluate(s) {
+  const x = { xc: s.xc, xh: s.xh, xn: s.xn, xm: s.xm };
+  const c = s.isl + s.osl / 2, pf = prefill(s.isl, x), pRate = 16 / pf.gs;
+  let best = null;
+  for (const g of (s.ep === "auto" ? EPS : [Number(s.ep)])) {
+    const d = decodeAt(g, c, x, s.ov, s.tpot);
+    if (!d) continue;
+    const dRate = d.n / d.t / s.osl;
+    for (let P = 1; P <= 7; P++) {
+      const rest = 128 - 16 * P, k = Math.floor(rest / g);
+      if (k < 1 || rest % g) continue;
+      const cap = M.kappa_discrete * Math.min(P * pRate, k * dRate);
+      if (!best || cap > best.cap) best = { cap, P, D: k, d, side: P * pRate < k * dRate ? "prefill" : "decode" };
+    }
+  }
+  if (!best) return { ok: false, pf, c };
+  const d = best.d, p = D.p / Math.max(1e-6, 1 - s.ov), q = parts(d.n, c, d.g, x);
+  const w = q.map(v => Math.pow(v, p)), sw = w[0] + w[1] + w[2];
+  const dgs = s.osl * d.t * d.g / d.n, total = 128 * M.kappa_discrete / best.cap;
+  return { ok: true, cap: best.cap, P: best.P, D: best.D, side: best.side, d: { ...d, gs: dgs }, pf, c,
+           dshare: w.map(v => v / sw), mem: memGB(d.n, c, d.g), usable: MEM.usable / 1e9 * x.xm,
+           toksGpu: best.cap * s.osl / 128, user: 1 / d.t, idle: Math.max(0, total - pf.gs - dgs), total };
+}
+const capOf = s => { const e = evaluate(s); return e.ok ? e.cap : 0; };
+function gains(s, factor) {
+  const base = capOf(s);
+  return RES.map(r => ({ ...r, gain: base ? capOf({ ...s, [r.k]: s[r.k] * factor }) / base - 1 : 0 }));
+}
+function bottleneck(s) {
+  const g = gains(s, 1.25).sort((a, b) => b.gain - a.gain);
+  return g[0].gain > 0.002 ? g[0] : null;
+}
+
+// ---------- state & controls ----------
+const BASE = { xc: 1, xh: 1, xn: 1, xm: 1, ov: 0, isl: 8192, osl: 1024, tpot: 0.05, ep: "auto" };
+const PRESETS = [
+  { name: "H200 今天", s: {} },
+  { name: "HBM 容量不受限", s: { xm: 16 } },
+  { name: "HBM 带宽 ×4 + 容量不受限", s: { xm: 16, xh: 4 } },
+  { name: "…再加 互联 ×2", s: { xm: 16, xh: 4, xn: 2 } },
+  { name: "…再加 算力 ×2", s: { xm: 16, xh: 4, xc: 2 } },
+  { name: "长上下文 agent（64K 入 / 2K 出）", s: { isl: 65536, osl: 2048 } },
+  { name: "长上下文 + HBM 容量 ×4", s: { isl: 65536, osl: 2048, xm: 4 } },
+];
+let S = { ...BASE };
+let H200REF = null, LAST = null, LASTSTATE = null;
+function refFor(s) { return capOf({ ...BASE, isl: s.isl, osl: s.osl, tpot: s.tpot, ep: s.ep }); }
+function syncControls() {
+  for (const k of ["xc", "xh", "xn", "xm"]) { $(k).value = Math.log2(S[k]); $(k + "-o").textContent = "×" + xs(S[k]); }
+  $("ov").value = S.ov; $("ov-o").textContent = fmt(S.ov * 100, 0) + "%";
+  $("isl").value = Math.log2(S.isl); $("isl-o").textContent = tokens(S.isl);
+  $("osl").value = Math.log2(S.osl); $("osl-o").textContent = tokens(S.osl);
+  $("tpot").value = S.tpot * 1000; $("tpot-o").textContent = fmt(S.tpot * 1000, 0) + " ms（≥ " + fmt(1 / S.tpot, 0) + " tok/s/用户）";
+  $("ep").value = S.ep;
+  document.querySelectorAll("#presets button").forEach((b, i) => {
+    const t = { ...BASE, ...PRESETS[i].s }; b.classList.toggle("on", Object.keys(BASE).every(k => String(t[k]) === String(S[k])));
+  });
+}
+function tokens(v) { v = Math.round(v); return v >= 1024 ? fmt(v / 1024, v % 1024 ? 1 : 0) + "K" : String(v); }
+function bind() {
+  const pre = $("presets");
+  PRESETS.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.textContent = p.name;
+    b.onclick = () => { S = { ...BASE, ...p.s }; render(); }; pre.appendChild(b); });
+  for (const k of ["xc", "xh", "xn", "xm"]) $(k).oninput = e => { S[k] = Math.pow(2, Number(e.target.value)); render(); };
+  $("ov").oninput = e => { S.ov = Number(e.target.value); render(); };
+  $("isl").oninput = e => { S.isl = Math.round(Math.pow(2, Number(e.target.value))); render(); };
+  $("osl").oninput = e => { S.osl = Math.round(Math.pow(2, Number(e.target.value))); render(); };
+  $("tpot").oninput = e => { S.tpot = Number(e.target.value) / 1000; render(); };
+  $("ep").onchange = e => { S.ep = e.target.value; render(); };
+  $("reset").onclick = () => { S = { ...BASE }; render(); };
+  const opts = RES.map((r, i) => `<option value="${i}">${r.short} · ${r.name}</option>`).join("");
+  $("ax").innerHTML = opts; $("ay").innerHTML = opts; $("ax").value = 1; $("ay").value = 2;
+  $("ax").onchange = $("ay").onchange = () => renderPhase(evaluate(S));
+}
+
+// ---------- svg helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, a = {}, parent, text) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+function svgIn(id, w, h) { const host = $(id); host.innerHTML = ""; const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }); host.appendChild(s); return s; }
+const tip = $("tip");
+function hover(node, html) {
+  node.addEventListener("pointermove", e => { tip.innerHTML = html(); tip.hidden = false;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, e.clientY - tip.offsetHeight - 10);
+    tip.style.left = x + "px"; tip.style.top = y + "px"; });
+  node.addEventListener("pointerleave", () => tip.hidden = true);
+}
+
+// ---------- render ----------
+function outOfRange(s, e) {
+  const w = [];
+  for (const r of RES.slice(0, 3)) if (s[r.k] > 4.01 || s[r.k] < 0.99) w.push(`${r.name} ×${xs(s[r.k])}`);
+  if (e.ok && e.d.n > 8192) w.push(`batch ${e.d.n}`);
+  if (e.c > 131072) w.push(`上下文 ${tokens(e.c)}`);
+  if (s.isl < 4096 || s.isl > 16384) w.push(`prefill 输入 ${tokens(s.isl)}（只在 8K 处拟合）`);
+  return w;
+}
+function render() {
+  syncControls();
+  const e = evaluate(S);
+  H200REF = refFor(S);
+  const key = JSON.stringify(S);
+  if (LASTSTATE !== key) { e.prev = LAST; LAST = e.ok ? e.cap : null; LASTSTATE = key; } else e.prev = null;
+  renderKpis(e); renderVerdict(e); renderValue(e); renderPath(e); renderPhase(e); renderSplit(e); renderOp(e); renderTrust();
+}
+function renderKpis(e) {
+  const k = $("kpis");
+  if (!e.ok) { k.innerHTML = `<div class="card kpi" style="grid-column:1/-1"><div class="v down">不可部署</div><div class="l">HBM 容量放不下 decode 权重或一个请求，请增大“存”。</div></div>`; return; }
+  const dRef = H200REF ? e.cap / H200REF - 1 : 0;
+  const ext = outOfRange(S, e);
+  k.innerHTML = [
+    ["系统容量", fmt(e.cap, 2) + " req/s", `相对 H200（同负载）<span class="${dRef >= 0 ? "up" : "down"}">${pct(dRef)}</span>` +
+      (e.prev ? `<br>相对上次调节 <span class="${e.cap >= e.prev ? "up" : "down"}">${pct(e.cap / e.prev - 1)}</span>` : "")],
+    ["每卡输出吞吐", fmt(e.toksGpu, 0) + " tok/s", `128 GPU 共 ${fmt(e.cap * S.osl / 1000, 1)}K 输出 token/s`],
+    ["每用户速度", fmt(e.user, 1) + " tok/s", `decode 一轮 ${fmt(e.d.t * 1000, 1)} ms（SLO ${fmt(S.tpot * 1000, 0)} ms）`],
+    ["部署", `P${e.P} : D${e.D}×EP${e.d.g}`, `decode batch ${e.d.n}；${e.side === "prefill" ? "prefill" : "decode"} 侧先饱和` + (ext.length ? `<br><span class="warn">外推：${ext.join("、")}</span>` : "")],
+  ].map(([l, v, d]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+}
+function chip(r, small) { return `<span class="chip${small ? " small" : ""}" style="border-color:var(${r.color})"><i class="dot" style="background:var(${r.color})"></i>${r.short} · ${r.name}</span>`; }
+function renderVerdict(e) {
+  if (!e.ok) { $("now").innerHTML = $("next").innerHTML = ""; return; }
+  const g = gains(S, 1.25).sort((a, b) => b.gain - a.gain), top = g[0];
+  const bindTxt = e.d.bind === "存"
+    ? `decode 的 batch 被 <b>HBM 容量</b> 卡在 ${e.d.n}（SLO 本可允许 ${e.d.nS}）。`
+    : `decode 的 batch 被 <b>TPOT SLO</b> 卡在 ${e.d.n}（显存本可放下 ${e.d.nM}）。`;
+  $("now").innerHTML = `<h2>当前瓶颈</h2><div class="big">${chip(top)}</div>
+    <p>各资源 ×1.25 时容量提升：${g.map(r => `${r.short} <b>${pct(r.gain)}</b>`).join("　")}</p>
+    <p>部署 P${e.P}（${e.P * 16} 卡）: D${e.D}×EP${e.d.g}（${e.D * e.d.g} 卡），<b>${e.side}</b> 侧先饱和；P:D 只能按实例离散分配，另一侧闲置 ${fmt(e.idle / e.total * 100, 0)}% 的 GPU 时间。${bindTxt}</p>
+    <p>decode 一轮的耗时弹性：算 ${fmt(e.dshare[0], 2)} · 读 ${fmt(e.dshare[1], 2)} · 运 ${fmt(e.dshare[2], 2)}；prefill：算 ${fmt(e.pf.share[0], 2)} · 读 ${fmt(e.pf.share[1], 2)} · 运 ${fmt(e.pf.share[2], 2)}。</p>`;
+  const s2 = { ...S, [top.k]: S[top.k] * 2 }, e2 = evaluate(s2), nb = bottleneck(s2);
+  $("next").innerHTML = `<h2>下一个瓶颈</h2><div class="big">${nb ? chip(nb) : "—"}</div>
+    <p>把 ${chip(top, true)} 翻倍后：容量 ${fmt(e.cap, 2)} → <b>${fmt(e2.cap, 2)}</b> req/s（<b class="up">${pct(e2.cap / e.cap - 1)}</b>），瓶颈转到 ${nb ? `<b>${nb.short} · ${nb.name}</b>` : "—"}。</p>
+    <p>${nb && nb.k === top.k ? "瓶颈没有转移：这一资源仍是主导，继续投资仍有回报。" : "瓶颈发生转移：再投资原来那项，回报会明显下降。"}</p>`;
+}
+function renderValue(e) {
+  const host = $("value"); host.innerHTML = "";
+  if (!e.ok) return;
+  const rows = gains(S, 2).concat([{ k: "ov", name: "重叠度 +30 个百分点", short: "叠", color: "--accent",
+    gain: capOf({ ...S, ov: Math.min(0.9, S.ov + 0.3) }) / e.cap - 1 }]).sort((a, b) => b.gain - a.gain);
+  const W = 560, rowH = 30, H = rows.length * rowH + 24, L = 150, R = 70;
+  const s = svgIn("value", W, H), mx = Math.max(0.05, ...rows.map(r => r.gain));
+  rows.forEach((r, i) => {
+    const y = 8 + i * rowH, w = Math.max(2, (W - L - R) * Math.max(0, r.gain) / mx);
+    el("text", { x: L - 10, y: y + 15, "text-anchor": "end", class: "t-ink" }, s, `${r.short} · ${r.name}${r.k === "ov" ? "" : " ×2"}`);
+    const b = el("rect", { x: L, y: y + 3, width: w, height: rowH - 10, rx: 4, fill: css(r.color), opacity: i === 0 ? 1 : 0.75 }, s);
+    el("text", { x: L + w + 6, y: y + 15, class: "t-ink t-mono" }, s, pct(r.gain));
+    hover(b, () => `<b>${r.name}${r.k === "ov" ? "" : " ×2"}</b><br>容量 ${fmt(e.cap, 2)} → ${fmt(e.cap * (1 + r.gain), 2)} req/s`);
+  });
+  el("text", { x: L, y: H - 2 }, s, "容量提升（相对当前）");
+}
+function renderPath(e) {
+  const host = $("path"); host.innerHTML = "";
+  if (!e.ok) return;
+  let s = { ...S }; const steps = [{ s, cap: e.cap, b: bottleneck(s), move: null }];
+  for (let i = 0; i < 5; i++) {
+    const g = gains(s, 2).sort((a, b) => b.gain - a.gain)[0];
+    if (!g || g.gain < 0.002) break;
+    s = { ...s, [g.k]: s[g.k] * 2 };
+    steps.push({ s, cap: capOf(s), b: bottleneck(s), move: g });
+  }
+  const W = 560, H = 260, L = 44, R = 16, T = 14, B = 58;
+  const svg = svgIn("path", W, H), top = Math.max(...steps.map(p => p.cap)) * 1.12;
+  const sx = i => L + i * (W - L - R) / Math.max(1, steps.length - 1), sy = v => T + (H - T - B) * (1 - v / top);
+  for (let v = 0; v <= top; v += niceStep(top)) {
+    el("line", { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: css("--line") }, svg);
+    el("text", { x: L - 6, y: sy(v) + 4, "text-anchor": "end", class: "t-mono" }, svg, fmt(v, 0));
+  }
+  el("polyline", { points: steps.map((p, i) => `${sx(i)},${sy(p.cap)}`).join(" "), fill: "none", stroke: css("--ink-2"), "stroke-width": 2 }, svg);
+  steps.forEach((p, i) => {
+    const c = p.b ? css(p.b.color) : css("--muted");
+    const dot = el("circle", { cx: sx(i), cy: sy(p.cap), r: 7, fill: c, stroke: css("--surface"), "stroke-width": 2 }, svg);
+    el("text", { x: sx(i), y: sy(p.cap) - 12, "text-anchor": "middle", class: "t-ink t-mono" }, svg, fmt(p.cap, 1));
+    el("text", { x: sx(i), y: H - B + 18, "text-anchor": "middle", class: "t-ink" }, svg, i === 0 ? "当前" : `${p.move.short} ×2`);
+    el("text", { x: sx(i), y: H - B + 33, "text-anchor": "middle" }, svg, i === 0 ? "" : pct(p.cap / steps[i - 1].cap - 1));
+    el("text", { x: sx(i), y: H - B + 48, "text-anchor": "middle" }, svg, p.b ? `瓶颈：${p.b.short}` : "");
+    hover(dot, () => `<b>${i === 0 ? "当前配置" : "第 " + i + " 步：" + p.move.name + " ×2"}</b><br>容量 ${fmt(p.cap, 2)} req/s（累计 ${pct(p.cap / e.cap - 1)}）<br>此时瓶颈：${p.b ? p.b.name : "—"}<br>累计倍数：${RES.map(r => r.short + "×" + xs(p.s[r.k])).join(" ")}`);
+  });
+  el("text", { x: 4, y: T - 2 }, svg, "req/s");
+}
+function niceStep(top) { const raw = top / 5, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); }
+function renderPhase(e) {
+  const ax = RES[Number($("ax").value)], ay = RES[Number($("ay").value)];
+  const lg = $("phase-legend");
+  lg.innerHTML = RES.map(r => `<span><i class="sw" style="background:var(${r.color})"></i>${r.short} · ${r.name}最值得投资</span>`).join("") +
+    `<span><i class="sw" style="background:var(--line)"></i>不可部署</span>`;
+  const host = $("phase"); host.innerHTML = "";
+  if (ax === ay) { host.innerHTML = `<p class="note">请为横轴和纵轴选不同的资源。</p>`; return; }
+  const N = 22, lo = ax.k === "xm" ? -0.415 : -1, hi = 3, loY = ay.k === "xm" ? -0.415 : -1;
+  const W = 900, H = 420, L = 64, R = 16, T = 10, B = 44;
+  const svg = svgIn("phase", W, H), cw = (W - L - R) / N, ch = (H - T - B) / N;
+  const grid = [];
+  let top = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const vx = Math.pow(2, lo + (hi - lo) * (i + 0.5) / N), vy = Math.pow(2, loY + (hi - loY) * (j + 0.5) / N);
+    const s = { ...S, [ax.k]: vx, [ay.k]: vy }, cap = capOf(s), b = cap ? bottleneck(s) : null;
+    grid.push({ i, j, vx, vy, cap, b });
+    top = Math.max(top, cap);
+  }
+  for (const g of grid) {
+    const r = el("rect", { x: L + g.i * cw, y: H - B - (g.j + 1) * ch, width: cw + 0.5, height: ch + 0.5,
+      fill: g.cap ? (g.b ? css(g.b.color) : css("--muted")) : css("--line"), opacity: g.cap ? 0.18 + 0.6 * Math.min(1, g.cap / top) : 1 }, svg);
+    hover(r, () => `<b>${ax.name} ×${xs(g.vx)}，${ay.name} ×${xs(g.vy)}</b><br>容量 ${g.cap ? fmt(g.cap, 2) + " req/s" : "不可部署"}<br>最值得投资：${g.b ? g.b.name : "—"}`);
+  }
+  for (const g of grid) if (g.cap && g.i % 3 === 1 && g.j % 3 === 1)
+    el("text", { x: L + (g.i + 0.5) * cw, y: H - B - (g.j + 0.5) * ch + 4, "text-anchor": "middle", class: "t-ink t-mono", style: "font-size:10px" }, svg, fmt(g.cap, 0));
+  // boundaries between bottleneck regions
+  for (const g of grid) {
+    const right = grid.find(q => q.i === g.i + 1 && q.j === g.j), up = grid.find(q => q.i === g.i && q.j === g.j + 1);
+    const key = q => q.cap ? (q.b ? q.b.k : "-") : "x";
+    if (right && key(right) !== key(g)) el("line", { x1: L + (g.i + 1) * cw, x2: L + (g.i + 1) * cw, y1: H - B - g.j * ch, y2: H - B - (g.j + 1) * ch, stroke: css("--ink"), "stroke-width": 1.2 }, svg);
+    if (up && key(up) !== key(g)) el("line", { x1: L + g.i * cw, x2: L + (g.i + 1) * cw, y1: H - B - (g.j + 1) * ch, y2: H - B - (g.j + 1) * ch, stroke: css("--ink"), "stroke-width": 1.2 }, svg);
+  }
+  const tx = v => L + (W - L - R) * (Math.log2(v) - lo) / (hi - lo), ty = v => H - B - (H - T - B) * (Math.log2(v) - loY) / (hi - loY);
+  for (const v of [0.5, 0.75, 1, 2, 4, 8]) {
+    if (Math.log2(v) >= lo - 1e-9) el("text", { x: tx(v), y: H - B + 18, "text-anchor": "middle", class: "t-mono" }, svg, "×" + xs(v));
+    if (Math.log2(v) >= loY + 0.2) el("text", { x: L - 8, y: ty(v) + 4, "text-anchor": "end", class: "t-mono" }, svg, "×" + xs(v));
+  }
+  el("line", { x1: tx(1), x2: tx(1), y1: T, y2: H - B, stroke: css("--axis"), "stroke-dasharray": "3 3" }, svg);
+  el("line", { x1: L, x2: W - R, y1: ty(1), y2: ty(1), stroke: css("--axis"), "stroke-dasharray": "3 3" }, svg);
+  el("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle", class: "t-ink" }, svg, `${ax.short} · ${ax.name}（相对 H200）`);
+  el("text", { x: 14, y: (T + H - B) / 2, transform: `rotate(-90 14 ${(T + H - B) / 2})`, "text-anchor": "middle", class: "t-ink" }, svg, `${ay.short} · ${ay.name}`);
+  const cx = Math.min(W - R, Math.max(L, tx(S[ax.k]))), cy = Math.min(H - B, Math.max(T, ty(S[ay.k])));
+  el("circle", { cx, cy, r: 9, fill: "none", stroke: css("--ink"), "stroke-width": 2 }, svg);
+  el("circle", { cx, cy, r: 3, fill: css("--ink") }, svg);
+}
+function renderSplit(e) {
+  const host = $("split"); host.innerHTML = ""; if (!e.ok) return;
+  const W = 560, H = 150, L = 70, R = 10;
+  const svg = svgIn("split", W, H + 52), tot = e.total, sx = v => (W - L - R - 70) * v / tot;
+  const rows = [["prefill", e.pf.gs, e.pf.share], ["decode", e.d.gs, e.dshare], ["闲置", e.idle, null]];
+  let x0 = L;
+  rows.forEach(([name, gs, sh], k) => {
+    const y = 16 + k * 52;
+    el("text", { x: L - 8, y: y + 20, "text-anchor": "end", class: "t-ink" }, svg, name);
+    let x = L;
+    if (!sh) {
+      const w = sx(gs), rect = el("rect", { x, y, width: Math.max(0, w - 2), height: 30, rx: 3, fill: css("--axis") }, svg);
+      hover(rect, () => `<b>闲置</b><br>${fmt(gs, 2)} GPU·秒 / 请求：非瓶颈侧的余量（P:D 只能按 16/32/64 卡实例分配）`);
+      el("text", { x: x + w + 6, y: y + 20, class: "t-mono" }, svg, `${fmt(gs, 2)} GPU·s`);
+      return;
+    }
+    sh.forEach((v, i) => {
+      const w = sx(gs * v), r = RES[i];
+      const rect = el("rect", { x, y, width: Math.max(0, w - 2), height: 30, rx: 3, fill: css(r.color) }, svg);
+      if (w > 34) el("text", { x: x + w / 2, y: y + 19, "text-anchor": "middle", style: `fill:${i === 0 ? "#fff" : "#111"};font-weight:600` }, svg, `${r.short} ${fmt(v * 100, 0)}%`);
+      hover(rect, () => `<b>${name} · ${r.name}</b><br>${fmt(gs * v, 2)} GPU·秒 / 请求（占全部 ${fmt(gs * v / tot * 100, 0)}%）`);
+      x += w;
+    });
+    el("text", { x: x + 6, y: y + 20, class: "t-mono" }, svg, `${fmt(gs, 2)} GPU·s`);
+  });
+  el("text", { x: L, y: H + 46 }, svg, `合计 ${fmt(tot, 2)} GPU·秒/请求（含闲置）→ 128 GPU 约 ${fmt(e.cap, 1)} req/s（标定系数 κ = ${fmt(M.kappa_discrete, 3)}）`);
+}
+function renderOp(e) {
+  const host = $("op"); host.innerHTML = ""; $("mem").innerHTML = ""; if (!e.ok) return;
+  const g = e.d.g, c = e.c, x = { xc: S.xc, xh: S.xh, xn: S.xn, xm: S.xm };
+  const ns = []; for (let n = 16; n <= 16384; n = Math.ceil(n * 1.18)) ns.push(n);
+  const p = D.p / Math.max(1e-6, 1 - S.ov);
+  const line = n => { const q = parts(n, c, g, x).map(v => v * g / n * 1e6); return { q, t: round(n, c, g, x, S.ov) * g / n * 1e6 }; };
+  const data = ns.map(n => ({ n, ...line(n) }));
+  const W = 560, H = 230, L = 56, R = 12, T = 10, B = 34;
+  const svg = svgIn("op", W, H);
+  const ys = data.flatMap(d => [...d.q, d.t]), y0 = Math.log10(Math.min(...ys) * 0.8), y1 = Math.log10(Math.max(...ys) * 1.2);
+  const sx = n => L + (W - L - R) * (Math.log2(n) - 4) / (14 - 4), sy = v => T + (H - T - B) * (1 - (Math.log10(v) - y0) / (y1 - y0));
+  for (let k = Math.ceil(y0); k <= y1; k++) for (const m of [1, 2, 5]) { const v = m * Math.pow(10, k); if (Math.log10(v) < y0 || Math.log10(v) > y1) continue;
+    el("line", { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: css("--line") }, svg);
+    el("text", { x: L - 6, y: sy(v) + 4, "text-anchor": "end", class: "t-mono" }, svg, v >= 1000 ? fmt(v / 1000, 0) + "k" : fmt(v, 0)); }
+  for (const n of [16, 64, 256, 1024, 4096, 16384]) el("text", { x: sx(n), y: H - B + 16, "text-anchor": "middle", class: "t-mono" }, svg, String(n));
+  const shade = (a, b) => el("rect", { x: sx(a), y: T, width: Math.max(0, sx(b) - sx(a)), height: H - T - B, fill: css("--line"), opacity: 0.6 }, svg);
+  if (e.d.nS < 16384) shade(Math.max(16, e.d.nS), 16384);
+  if (e.d.nM < 16384) shade(Math.max(16, e.d.nM), 16384);
+  RES.slice(0, 3).forEach((r, i) => el("polyline", { points: data.map(d => `${sx(d.n)},${sy(d.q[i])}`).join(" "), fill: "none", stroke: css(r.color), "stroke-width": 2, "stroke-dasharray": ["", "6 4", "2 3"][i] }, svg));
+  el("polyline", { points: data.map(d => `${sx(d.n)},${sy(d.t)}`).join(" "), fill: "none", stroke: css("--ink"), "stroke-width": 2.5 }, svg);
+  const vline = (n, txt, dy) => { if (n >= 16 && n <= 16384) { el("line", { x1: sx(n), x2: sx(n), y1: T, y2: H - B, stroke: css("--ink-2"), "stroke-dasharray": "4 3" }, svg);
+    el("text", { x: sx(n) + 4, y: T + 12 + dy }, svg, txt); } };
+  vline(e.d.nS, `SLO 上限 ${e.d.nS}`, 0); if (e.d.nM !== e.d.nS) vline(e.d.nM, `显存上限 ${e.d.nM}`, 15);
+  const op = line(e.d.n);
+  el("circle", { cx: sx(e.d.n), cy: sy(op.t), r: 6, fill: css("--ink"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+  const lab = ["算", "读", "运"]; const last = data[data.length - 1];
+  RES.slice(0, 3).forEach((r, i) => el("text", { x: W - R - 2, y: sy(last.q[i]) - 4, "text-anchor": "end", style: `fill:${css(r.color)};font-weight:700` }, svg, lab[i]));
+  el("text", { x: W - R - 2, y: sy(last.t) - 4, "text-anchor": "end", class: "t-ink", style: "font-weight:700" }, svg, "实际");
+  el("text", { x: (L + W - R) / 2, y: H - 2, "text-anchor": "middle" }, svg, `decode batch（每个 EP${g} 实例，上下文 ${tokens(c)}）`);
+  // memory bar
+  const W2 = 560, H2 = 54, svg2 = svgIn("mem", W2, H2), mx = Math.max(e.usable, e.mem) * 1.1, s2 = v => 56 + (W2 - 70) * v / mx;
+  const wgt = MEM.weights[g] / 1e9;
+  el("text", { x: 50, y: 24, "text-anchor": "end", class: "t-ink" }, svg2, "存");
+  el("rect", { x: 56, y: 10, width: s2(wgt) - 56, height: 20, fill: css("--axis") }, svg2);
+  el("rect", { x: s2(wgt), y: 10, width: Math.max(0, s2(e.mem) - s2(wgt)), height: 20, fill: css("--c-cap") }, svg2);
+  el("line", { x1: s2(e.usable), x2: s2(e.usable), y1: 4, y2: 36, stroke: css("--bad"), "stroke-width": 2 }, svg2);
+  el("text", { x: 56, y: 48 }, svg2, `每卡 ${fmt(e.mem, 0)} GB（权重 ${fmt(wgt, 0)} + KV/状态 ${fmt(e.mem - wgt, 0)}）／可用 ${fmt(e.usable, 0)} GB`);
+}
+function renderTrust() {
+  const fe = M.fit_error;
+  $("trust").innerHTML = `<p>decode 单轮：${fe.decode.rounds} 个引擎单轮，误差中位数 ${fmt(fe.decode.median * 100, 1)}%、90 分位 ${fmt(fe.decode.p90 * 100, 1)}%、最大 ${fmt(fe.decode.max * 100, 1)}%；prefill 单轮：${fe.prefill.rounds} 个，最大 ${fmt(fe.prefill.max * 100, 1)}%。系统容量与 Tier-3 搜索 / 固定部署结果对照：</p>`;
+  $("valid").innerHTML = `<thead><tr><th>场景</th><th>Tier-3 (req/s)</th><th>模型 (req/s)</th><th>误差</th></tr></thead><tbody>` +
+    M.validation.map(v => `<tr><td>${v.scenario}${v.constrained ? "（模型按同样约束计算）" : ""}</td><td>${fmt(v.sim_rps, 2)}</td><td>${fmt(v.model_rps, 2)}</td><td>${pct(v.model_rps / v.sim_rps - 1)}</td></tr>`).join("") + `</tbody>`;
+}
+
+bind(); render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
+</body>
+</html>

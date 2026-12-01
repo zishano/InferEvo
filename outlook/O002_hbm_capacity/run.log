@@ -1,0 +1,2 @@
+search: 40 min
+hbm-capacity: best h200-p4x4-d4x4-ep4-16-pp4-1-b8192-256-m32-256-mc8-1-rdp 21.12 req/s, 162.1 tok/s/GPU, 23.4 tok/s/user, bottleneck prefill (-0.4% vs H200 21.20)

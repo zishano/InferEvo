@@ -463,6 +463,36 @@ lifecycle framework done (D25), first mechanism M-MOECHUNK PROMOTED. Engines: si
   P4 PP4xEP4 b8192 mc8 rd + D2 x EP32 b512: 21.20 req/s (search found it
   independently), 164.3 tok/s/GPU, TTFT p99 3.58 s, TPOT 35.1 ms; with
   budget 4096 21.08. README not yet updated (needs user approval).
+- Outlook (user: if HBM is no longer a problem, what limits future
+  hardware? separate folder `outlook/`, D31). Method validated (O001).
+  Unlimited HBM capacity: 21.12 req/s (= H200, prefill compute-bound, O002).
+  Plus HBM bandwidth x4: 28.41 (+34 %), decode-bound (O003). Round
+  elasticities (O004): prefill compute 0.65, decode network 0.62. System
+  check (O005): + network x2 +22.3 %, + compute x2 +15.9 %. Next limit after
+  HBM: interconnect, then compute. Fixes: prewarm errors carry the engine
+  message; unlimited-HBM worker (`adapters/hypothetical_worker.py`, round
+  times bit-identical, separate cache). `outlook/` is not yet in the
+  AGENTS.md layout table (needs user approval).
+- Outlook deep analysis (user: industry impact, foresee bottlenecks like the
+  HBM / memory price surge): O006 decode economics (EP32 decode, batch x
+  context): H200 holds 1384 / 480 / 128 requests at 8K / 32K / 128K;
+  tokens/s/GPU at the H200 limit 438 / ~300 / 123; with unlimited HBM the
+  decode ceiling is network-bound at 8K (elasticity 0.71), HBM-bound at
+  128K; compute < 0.1 everywhere. `outlook/ANALYSIS.md`: bottleneck =
+  fastest-growing demand ratio (bytes/FLOPs/interconnect per token) vs
+  supply; memory shortage was predictable from MoE sparsity x context
+  length; next: scale-up interconnect (EXT: NVL576/1152 roadmap, Kyber /
+  CPO delays, EML laser shortage), then compute / power (not modelled).
+- O008 explorer (user: interactive page, explicit bottleneck / gains /
+  future bottleneck): `outlook/O008_explorer/explorer.html`, offline single
+  file. Model fitted to 340 engine decode rounds (9 hardware variants, EP
+  16/32/64, batch 64-8192, context 2K-128K; median 1.6 %, max 8 %) and 9
+  prefill rounds (max 0.7 %); system capacity with deployable discrete P:D
+  matches 8 Tier-3 results within -0.4..+3.8 %. A continuous-P:D first
+  draft overstated gains (network x2 +32 %). O009 (Tier-3, H200 single
+  lever x2, P4): compute +20.3 %, network +15.8 %, HBM bandwidth +8.1 %;
+  ANALYSIS.md corrected: compute first today (8K/1K), interconnect is the
+  next bottleneck after either compute or HBM upgrades.
 
 ## Next (Phase 4)
 0. Long-context decode calibration (agent contexts 2–20k) for the decode

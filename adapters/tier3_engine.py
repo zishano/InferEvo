@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import shutil
 
 from adapters.cost_model import cost_model_version
 from adapters.engines import ROOT, enable_bridge_imports, source_identity
@@ -23,7 +25,7 @@ CACHE = ROOT / "experiments" / "_tier3_cache"
 RATIO = 1.02
 
 
-def _layout_digest(runner: dict, ratio: float) -> str:
+def _layout_digest(runner: dict, ratio: float, extra: dict | None = None) -> str:
     """Instances of one layout differ only in node names: number nodes by
     first appearance so they share a cache."""
     layout = {k: v for k, v in runner.items() if k not in ("instance_id", "command", "shared_execution")}
@@ -31,15 +33,23 @@ def _layout_digest(runner: dict, ratio: float) -> str:
     text = re.sub(r'(?<![A-Za-z0-9])n(\d+)(?=[-"/:_])', lambda m: "n%d" % seen.setdefault(m.group(1), len(seen)), text)
     engine = source_identity()["simthesizer"]
     identity = {"layout": text, "ratio": ratio, "cost_model": cost_model_version(),
-                "engine": [engine["commit"], engine.get("dirty_digest", "")]}
+                "engine": [engine["commit"], engine.get("dirty_digest", "")], **({"extra": extra} if extra else {})}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
 
 
-def tier3_config(tier2: dict, retention: bool = False, ratio: float = RATIO) -> dict:
+def tier3_config(tier2: dict, retention: bool = False, ratio: float = RATIO, efficiency: dict | None = None,
+                 unlimited_hbm: bool = False) -> dict:
+    """`efficiency` (hypothetical scenarios, adapters.hypothetical) derates
+    the round graphs' hardware; it is part of the layout, hence of the cache.
+    `unlimited_hbm` runs the worker through adapters/hypothetical_worker.py
+    (no HBM capacity checks; same round times); its cache is kept apart and
+    seeded from the layout's regular cache (identical entries)."""
     enable_bridge_imports()
     from rooflang_bridge.kimi_k3_shared import describe
 
     def runner(stage, rooflang, pp, fractions):
+        if efficiency:
+            rooflang = {**rooflang, "hardware": {**rooflang["hardware"], "efficiency": dict(efficiency)}}
         meta = describe({"tp": rooflang["tp"], "ep": rooflang["ep"], "pp": pp,
                          "expert_tp": rooflang.get("expert_tp", 1)})
         worker_init = {
@@ -50,6 +60,14 @@ def tier3_config(tier2: dict, retention: bool = False, ratio: float = RATIO) -> 
         }
         CACHE.mkdir(parents=True, exist_ok=True)
         path = CACHE / f"{stage}-{_layout_digest(rooflang, ratio)}.jsonl"
+        if unlimited_hbm:
+            seed = path
+            path = CACHE / f"{stage}-{_layout_digest(rooflang, ratio, {'hbm': 'unlimited'})}.jsonl"
+            if seed.exists() and not path.exists():
+                part = path.with_name(f"{path.name}.{os.getpid()}.part")
+                shutil.copy(seed, part)
+                os.replace(part, path)
+            rooflang = {**rooflang, "command": [rooflang["command"][0], str(ROOT / "adapters" / "hypothetical_worker.py")]}
         return {**rooflang, "shared_execution": False,
                 "round_cache": {"worker_init": worker_init, "ratio": ratio,
                                 **({"stage_fractions": fractions} if pp > 1 else {}), "path": str(path)}}
@@ -101,8 +119,9 @@ def prewarm(cfg: dict, isl: int, osl: int, processes: int | None = None) -> dict
         def price(job):
             path, file = job
             with core():                           # machine-wide core cap
-                out = subprocess.run([str(binary), "--price-rounds", str(file)], check=True,
-                                     capture_output=True, text=True)
+                out = subprocess.run([str(binary), "--price-rounds", str(file)], capture_output=True, text=True)
+            if out.returncode:                     # keep the engine's own message
+                raise RuntimeError(f"price-rounds exit {out.returncode}:\n{out.stderr[-4000:]}")
             return path, json.loads(out.stdout.strip().splitlines()[-1])["priced"]
 
         priced = {}

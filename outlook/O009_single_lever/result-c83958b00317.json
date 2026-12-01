@@ -1,0 +1,172 @@
+{
+ "study": "O009",
+ "results": {
+  "h200": {
+   "D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 21.201250928605376,
+    "service_rps": 21.201250928605376,
+    "tokens_per_s_gpu": 164.3118842698946,
+    "tokens_per_s_user": 28.4760163497064,
+    "ttft_p99_ms": 3584.219752813482,
+    "tpot_p50_ms": 35.117271591618206,
+    "bottleneck": "prefill",
+    "wall_s": 846.003621594049
+   },
+   "D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 21.201250928605376,
+    "service_rps": 21.201250928605376,
+    "tokens_per_s_gpu": 164.3118842698946,
+    "tokens_per_s_user": 28.4760163497064,
+    "ttft_p99_ms": 3584.219752813482,
+    "tpot_p50_ms": 35.117271591618206,
+    "bottleneck": "prefill",
+    "wall_s": 1277.4337734160945
+   },
+   "D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 21.232142499759664,
+    "service_rps": 21.232142499759664,
+    "tokens_per_s_gpu": 165.42733842157514,
+    "tokens_per_s_user": 33.2220991956092,
+    "ttft_p99_ms": 3584.219752813482,
+    "tpot_p50_ms": 30.100445914391976,
+    "bottleneck": "prefill",
+    "wall_s": 1380.6402627830394
+   }
+  },
+  "compute2": {
+   "D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 23.704567609374422,
+    "service_rps": 23.704567609374422,
+    "tokens_per_s_gpu": 182.9835860431061,
+    "tokens_per_s_user": 25.26305957524937,
+    "ttft_p99_ms": 965.8898878946047,
+    "tpot_p50_ms": 39.58348738486594,
+    "bottleneck": "decode",
+    "wall_s": 723.6074020410888
+   },
+   "D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 25.53986202893701,
+    "service_rps": 25.53986202893701,
+    "tokens_per_s_gpu": 194.87884038761445,
+    "tokens_per_s_user": 21.132242682565558,
+    "ttft_p99_ms": 1216.9898738507002,
+    "tpot_p50_ms": 47.321054136152625,
+    "bottleneck": "decode",
+    "wall_s": 1286.801096550189
+   },
+   "D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 25.322121130953352,
+    "service_rps": 25.322121130953352,
+    "tokens_per_s_gpu": 192.57391229233238,
+    "tokens_per_s_user": 22.318399405934052,
+    "ttft_p99_ms": 1216.9898738507002,
+    "tpot_p50_ms": 44.806080481475675,
+    "bottleneck": "decode",
+    "wall_s": 2092.961531215813
+   }
+  },
+  "hbm-bw2": {
+   "D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 22.945395243894026,
+    "service_rps": 22.945395243894026,
+    "tokens_per_s_gpu": 181.44995047983042,
+    "tokens_per_s_user": 67.94369652653485,
+    "ttft_p99_ms": 3584.951115888714,
+    "tpot_p50_ms": 14.718068799943175,
+    "bottleneck": "prefill",
+    "wall_s": 1368.7844385853969
+   },
+   "D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 22.945395243894026,
+    "service_rps": 22.945395243894026,
+    "tokens_per_s_gpu": 181.44995047983042,
+    "tokens_per_s_user": 67.94369652653485,
+    "ttft_p99_ms": 3584.951115888714,
+    "tpot_p50_ms": 14.718068799943175,
+    "bottleneck": "prefill",
+    "wall_s": 1245.0690274941735
+   },
+   "D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 22.945395243894026,
+    "service_rps": 22.945395243894026,
+    "tokens_per_s_gpu": 181.5446519140296,
+    "tokens_per_s_user": 74.08413112466224,
+    "ttft_p99_ms": 3584.951115888714,
+    "tpot_p50_ms": 13.498167351349348,
+    "bottleneck": "prefill",
+    "wall_s": 1592.8385971179232
+   }
+  },
+  "network2": {
+   "D2xEP32 b512": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-512-m32-512-mc8-1-rdp",
+    "capacity_rps": 24.583641555381796,
+    "service_rps": 24.583641555381796,
+    "tokens_per_s_gpu": 193.28148938792648,
+    "tokens_per_s_user": 40.507864760667594,
+    "ttft_p99_ms": 4784.151421786504,
+    "tpot_p50_ms": 24.686564100781286,
+    "bottleneck": "prefill",
+    "wall_s": 1362.4708213647828
+   },
+   "D2xEP32 b1024": {
+    "deployment": "h200-p4x4-d2x4-ep4-32-pp4-1-b8192-1024-m32-1024-mc8-1-rdp",
+    "capacity_rps": 24.583641555381796,
+    "service_rps": 24.583641555381796,
+    "tokens_per_s_gpu": 193.28148938792648,
+    "tokens_per_s_user": 40.507864760667594,
+    "ttft_p99_ms": 4784.151421786504,
+    "tpot_p50_ms": 24.686564100781286,
+    "bottleneck": "prefill",
+    "wall_s": 1269.4069303278811
+   },
+   "D1xEP64 b2048": {
+    "deployment": "h200-p4x4-d1x4-ep4-64-pp4-1-b8192-2048-m32-2048-mc8-1-rdp",
+    "capacity_rps": 24.585130036643562,
+    "service_rps": 24.585130036643562,
+    "tokens_per_s_gpu": 194.08916830933998,
+    "tokens_per_s_user": 52.83496073496842,
+    "ttft_p99_ms": 4784.151421786504,
+    "tpot_p50_ms": 18.926861799258564,
+    "bottleneck": "prefill",
+    "wall_s": 868.9351610830054
+   }
+  }
+ },
+ "cost_model_version": "c83958b0031738690553d43e9fa5e7a6dc843c95cd8df9ccfb062895842c804b",
+ "source_identity": {
+  "simthesizer": {
+   "name": "simthesizer",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/simthesizer",
+   "commit": "5eb8f980a9a6b491c210c57d4d69fd206b094a63",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "rooflang": {
+   "name": "rooflang",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo/engines/rooflang",
+   "commit": "dbe1486bee78eb664c5dd98d6e519cbb3c6f658d",
+   "branch": "inferevo/phase1-base",
+   "dirty": false,
+   "dirty_digest": ""
+  },
+  "inferevo": {
+   "name": "inferevo",
+   "path": "/mnt/nvme1n1/data/lmk/PROJECT/TEST2/InferEvo",
+   "commit": "e62e45a0842fe05394324fe02780ca28f12bcb8b",
+   "branch": "main",
+   "dirty": true,
+   "dirty_digest": "1ccc3b6f531d003b0ae1da4dfbf16b1e8af956a044c422c0d5ba6e2891f6c020"
+  }
+ }
+}
